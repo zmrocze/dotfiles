@@ -54,7 +54,7 @@
       genericName = "Terminal";
       comment = "Warp Terminal for Linux";
       exec = "warp-terminal";
-      icon = "warp-terminal";
+      icon = "dev.warp.Warp.png";
       terminal = false;
       categories = [ "TerminalEmulator" ];
     };
