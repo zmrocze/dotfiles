@@ -48,6 +48,18 @@
     # dconf.enable = true;
   };
 
+  xdg.desktopEntries = {
+    warp-terminal = {
+      name = "Warp Terminal";
+      genericName = "Terminal";
+      comment = "Warp Terminal for Linux";
+      exec = "warp-terminal";
+      icon = "warp-terminal";
+      terminal = false;
+      categories = [ "TerminalEmulator" ];
+    };
+  };
+
   # https://discourse.nixos.org/t/home-manager-nerdfonts/11226
   fonts.fontconfig.enable = true;
 

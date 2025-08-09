@@ -17,7 +17,8 @@
             inherit (pkgs2411) sedutil;
             # nixpkgs-23-05.haskellPackages.cabal-plan =
             #   pkgs2305.haskellPackages.cabal-plan;
-            inherit (pkgsUnstable) bitwig-studio; # newer, hopefully not broken
+            inherit (pkgsUnstable)
+              bitwig-studio warp-terminal; # newer, hopefully not broken
 
             # from flakes
             nixai = nixai.packages.${system}.default;

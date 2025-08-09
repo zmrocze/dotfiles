@@ -125,6 +125,7 @@
         ];
       in vm ++ [
         aliza # mri scans
+        code-cursor # ai code editor
         firefox
         dconf-editor
         gnome-terminal # terminal emulator
@@ -146,10 +147,12 @@
         tor-browser
         ungoogled-chromium
         vscode
+        warp-terminal
         waveterm # terminal emulator
         weasis
-        wpsoffice
+        windsurf # ai code editor
         wireshark
+        wpsoffice
       ];
       deps = [
         meslo-lgs-nf # font
