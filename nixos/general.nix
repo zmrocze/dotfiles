@@ -84,6 +84,9 @@
     };
     # https://discourse.nixos.org/t/easy-refind-boot-by-booting-into-systemd-boot-from-refind/28507/5?u=zmrocze
     # boot.loader.efi.efiSysMountPoint = "/boot/efi";
+
+    # maybe crudely fixes https://github.com/warpdotdev/Warp/issues/7205
+    kernel.sysctl = { "fs.inotify.max_user_watches" = 524288 * 2; };
   };
 
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
