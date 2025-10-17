@@ -48,6 +48,8 @@
         ];
       in coreutils ++ [
         aichat
+        claude-code
+        claude-desktop
         cpulimit
         cryptsetup # software encryption
         # dust

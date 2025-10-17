@@ -24,6 +24,11 @@
 
     nixai.url = "github:olafkfreund/nix-ai-help";
 
+    claude-desktop = {
+      url = "github:k3d3/claude-desktop-linux-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     flake-parts.url = "github:hercules-ci/flake-parts";
     pre-commit-hooks.url = "github:cachix/pre-commit-hooks.nix";
 
@@ -47,13 +52,13 @@
   };
 
   outputs = { nixpkgs, nixpkgs-23-05, home-manager, flake-parts, my-lib
-    , nixpkgs-24-11, nixpkgs-unstable, nixai, ... }@inputs:
+    , nixpkgs-24-11, nixpkgs-unstable, nixai, claude-desktop, ... }@inputs:
     let
       local-lib' = import ./lib { inherit inputs; };
       local-lib = local-lib'.pure // my-lib.lib;
       inherit (import ./pkgs {
         inherit nixpkgs nixpkgs-23-05 nixpkgs-24-11 nixpkgs-unstable my-lib
-          nixai;
+          nixai claude-desktop;
       })
         pkgsFor;
       hostname = "omen";
