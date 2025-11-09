@@ -28,6 +28,7 @@
           netcat-openbsd
           ncurses
           openssl
+          pandoc
           procs
           pv
           puredata
