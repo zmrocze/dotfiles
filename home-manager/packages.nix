@@ -129,6 +129,7 @@
         ];
       in vm ++ [
         aliza # mri scans
+        claro # Claro desktop app
         code-cursor # ai code editor
         firefox
         dconf-editor

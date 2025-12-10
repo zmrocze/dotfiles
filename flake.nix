@@ -25,6 +25,8 @@
 
     nixai.url = "github:olafkfreund/nix-ai-help";
 
+    claro = { url = "path:/home/zmrocze/code/python/claro"; };
+
     claude-desktop = {
       url = "github:k3d3/claude-desktop-linux-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -54,13 +56,13 @@
 
   outputs = { nixpkgs, nixpkgs-23-05, home-manager, flake-parts, my-lib
     , nixpkgs-24-11, nixpkgs-unstable, nixpkgs-unstable-fresher, nixai
-    , claude-desktop, ... }@inputs:
+    , claude-desktop, claro, ... }@inputs:
     let
       local-lib' = import ./lib { inherit inputs; };
       local-lib = local-lib'.pure // my-lib.lib;
       inherit (import ./pkgs {
         inherit nixpkgs nixpkgs-23-05 nixpkgs-24-11 nixpkgs-unstable
-          nixpkgs-unstable-fresher my-lib nixai claude-desktop;
+          nixpkgs-unstable-fresher my-lib nixai claude-desktop claro;
       })
         pkgsFor;
       hostname = "omen";

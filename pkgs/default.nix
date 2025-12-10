@@ -1,5 +1,5 @@
 { nixpkgs, nixpkgs-23-05, nixpkgs-24-11, nixpkgs-unstable, my-lib, nixai
-, nixpkgs-unstable-fresher, claude-desktop }: rec {
+, nixpkgs-unstable-fresher, claude-desktop, claro }: rec {
   pkgsFor = system:
     import nixpkgs {
       inherit system;
@@ -21,6 +21,8 @@
             inherit (pkgsUnstable)
               claude-code # bitwig-studio
               warp-terminal; # newer, hopefully not broken
+
+            inherit (claro.packages.${system}) claro;
 
             # from flakes
             nixai = nixai.packages.${system}.default;
