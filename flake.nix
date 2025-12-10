@@ -9,6 +9,7 @@
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-23-05.url = "github:nixos/nixpkgs/nixos-23.05";
     nixpkgs-24-11.url = "github:nixos/nixpkgs/nixos-24.11";
+    nixpkgs-unstable-fresher.url = "github:nixos/nixpkgs/nixos-unstable";
     nur.url = "github:nix-community/NUR";
 
     # Home manager
@@ -52,13 +53,14 @@
   };
 
   outputs = { nixpkgs, nixpkgs-23-05, home-manager, flake-parts, my-lib
-    , nixpkgs-24-11, nixpkgs-unstable, nixai, claude-desktop, ... }@inputs:
+    , nixpkgs-24-11, nixpkgs-unstable, nixpkgs-unstable-fresher, nixai
+    , claude-desktop, ... }@inputs:
     let
       local-lib' = import ./lib { inherit inputs; };
       local-lib = local-lib'.pure // my-lib.lib;
       inherit (import ./pkgs {
-        inherit nixpkgs nixpkgs-23-05 nixpkgs-24-11 nixpkgs-unstable my-lib
-          nixai claude-desktop;
+        inherit nixpkgs nixpkgs-23-05 nixpkgs-24-11 nixpkgs-unstable
+          nixpkgs-unstable-fresher my-lib nixai claude-desktop;
       })
         pkgsFor;
       hostname = "omen";

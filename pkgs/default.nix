@@ -1,5 +1,5 @@
 { nixpkgs, nixpkgs-23-05, nixpkgs-24-11, nixpkgs-unstable, my-lib, nixai
-, claude-desktop }: rec {
+, nixpkgs-unstable-fresher, claude-desktop }: rec {
   pkgsFor = system:
     import nixpkgs {
       inherit system;
@@ -17,8 +17,9 @@
             inherit (pkgs2411) sedutil;
             # nixpkgs-23-05.haskellPackages.cabal-plan =
             #   pkgs2305.haskellPackages.cabal-plan;
+            inherit (pkgsUnstableFresherFor system) bitwig-studio;
             inherit (pkgsUnstable)
-              claude-code bitwig-studio
+              claude-code # bitwig-studio
               warp-terminal; # newer, hopefully not broken
 
             # from flakes
@@ -67,6 +68,14 @@
     };
   pkgsUnstableFor = system:
     import nixpkgs-unstable {
+      inherit system;
+      config = {
+        allowUnfree = true;
+        allowUnfreePredicate = _: true;
+      };
+    };
+  pkgsUnstableFresherFor = system:
+    import nixpkgs-unstable-fresher {
       inherit system;
       config = {
         allowUnfree = true;
