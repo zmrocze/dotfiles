@@ -6,6 +6,7 @@
     ./packages.nix
     zsh/zsh.nix
     gnome/gnome.nix
+    openclaw/default.nix
     #  inputs.nur.nixosModules.nur 
   ];
 
