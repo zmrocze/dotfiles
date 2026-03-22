@@ -166,7 +166,8 @@ in {
         # camsnap.enable = false;
         # gogcli.enable = true;
         # goplaces.enable = true;     # enabled by default
-        # bird.enable = false;        # macOS only
+        bird.enable =
+          false; # macOS only - explicitly disabled due to bird alias removal
         # sonoscli.enable = false;
         # imsg.enable = false;        # macOS only
       };

@@ -49,8 +49,8 @@
         ];
       in coreutils ++ [
         aichat
+        bibutils
         claude-code
-        claude-desktop
         cpulimit
         cryptsetup # software encryption
         # dust
@@ -96,6 +96,7 @@
         bitwig-studio
         carla
         drumkv1 # drum machine
+        ffmpeg
         glava # visualizer
         guitarix # guitar amp
         gxplugins-lv2 # guitarix lv2 plugins
@@ -107,6 +108,7 @@
         neural-amp-modeler-lv2 # guitar amp
         patchage # graph view
         paulstretch # time stretcher
+        pavucontrol
         reaper
         surge # wavetable synth https://surge-synthesizer.github.io/
         qjackctl # graph view
@@ -129,6 +131,7 @@
         ];
       in vm ++ [
         aliza # mri scans
+        antigravity # google's agentic code editor
         claro # Claro desktop app
         code-cursor # ai code editor
         firefox
@@ -150,7 +153,7 @@
         spotify
         tor
         tor-browser
-        ungoogled-chromium
+        # ungoogled-chromium
         vscode
         warp-terminal
         waveterm # terminal emulator

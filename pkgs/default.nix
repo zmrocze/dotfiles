@@ -1,10 +1,11 @@
-{ nixpkgs, nixpkgs-23-05, nixpkgs-24-11, nixpkgs-unstable, my-lib, nixai
-, nixpkgs-unstable-fresher, claude-desktop, claro }: rec {
+{ nixpkgs, nixpkgs-23-05, nixpkgs-24-11, nixpkgs-unstable, my-lib, nixai, claro
+, nix-openclaw }: rec {
   pkgsFor = system:
     import nixpkgs {
       inherit system;
       overlays = [
         my-lib.overlays.default
+        nix-openclaw.overlays.default
         # (final: _: local-lib'.overlay' final )
         (_: _:
           let
@@ -17,17 +18,15 @@
             inherit (pkgs2411) sedutil;
             # nixpkgs-23-05.haskellPackages.cabal-plan =
             #   pkgs2305.haskellPackages.cabal-plan;
-            inherit (pkgsUnstableFresherFor system) bitwig-studio;
             inherit (pkgsUnstable)
               claude-code # bitwig-studio
-              warp-terminal; # newer, hopefully not broken
+              warp-terminal # newer, hopefully not broken
+              windsurf bitwig-studio;
 
             inherit (claro.packages.${system}) claro;
 
             # from flakes
             nixai = nixai.packages.${system}.default;
-            claude-desktop =
-              claude-desktop.packages.${system}.claude-desktop-with-fhs;
           })
       ];
       config = {
@@ -70,14 +69,6 @@
     };
   pkgsUnstableFor = system:
     import nixpkgs-unstable {
-      inherit system;
-      config = {
-        allowUnfree = true;
-        allowUnfreePredicate = _: true;
-      };
-    };
-  pkgsUnstableFresherFor = system:
-    import nixpkgs-unstable-fresher {
       inherit system;
       config = {
         allowUnfree = true;
