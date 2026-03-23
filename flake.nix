@@ -5,7 +5,8 @@
 
   inputs = {
     # Nixpkgs
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-25.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs-25-05.url = "github:nixos/nixpkgs/nixos-25.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-23-05.url = "github:nixos/nixpkgs/nixos-23.05";
     nixpkgs-24-11.url = "github:nixos/nixpkgs/nixos-24.11";
@@ -13,8 +14,11 @@
     nur.url = "github:nix-community/NUR";
 
     # Home manager
-    home-manager.url = "github:nix-community/home-manager/release-25.05";
-    home-manager.inputs.nixpkgs.follows = "nixpkgs";
+    home-manager = {
+      # url = "github:nix-community/home-manager/release-25.05";
+      url = "github:nix-community/home-manager/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # TODO: Add any other flake you might need
     # hardware.url = "github:nixos/nixos-hardware";
@@ -25,11 +29,8 @@
 
     nixai.url = "github:olafkfreund/nix-ai-help";
 
-    claro = { url = "path:/home/zmrocze/code/python/claro"; };
-
-    claude-desktop = {
-      url = "github:k3d3/claude-desktop-linux-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
+    claro = {
+      url = "path:/home/zmrocze/code/python/claro";
     };
 
     flake-parts.url = "github:hercules-ci/flake-parts";
@@ -56,37 +57,69 @@
     # };
   };
 
-  outputs = { nixpkgs, nixpkgs-23-05, home-manager, flake-parts, my-lib
-    , nixpkgs-24-11, nixpkgs-unstable, nixai, claude-desktop, claro
-    , nix-openclaw, ... }@inputs:
+  outputs =
+    {
+      nixpkgs,
+      nixpkgs-23-05,
+      home-manager,
+      flake-parts,
+      my-lib,
+      nixpkgs-24-11,
+      nixpkgs-25-05,
+      nixpkgs-unstable,
+      nixai,
+      claro,
+      nix-openclaw,
+      ...
+    }@inputs:
     let
       local-lib' = import ./lib { inherit inputs; };
       local-lib = local-lib'.pure // my-lib.lib;
-      inherit (import ./pkgs {
-        inherit nixpkgs nixpkgs-23-05 nixpkgs-24-11 nixpkgs-unstable my-lib
-          nixai claude-desktop claro nix-openclaw;
-      })
-        pkgsFor;
+      inherit
+        (import ./pkgs {
+          inherit
+            nixpkgs
+            nixpkgs-23-05
+            nixpkgs-24-11
+            nixpkgs-25-05
+            nixpkgs-unstable
+            my-lib
+            nixai
+            claro
+            nix-openclaw
+            ;
+        })
+        pkgsFor
+        ;
       hostname = "omen";
       username = "zmrocze";
       system = "x86_64-linux";
-    in flake-parts.lib.mkFlake { inherit inputs; } rec {
+    in
+    flake-parts.lib.mkFlake { inherit inputs; } rec {
       imports = [ ./pre-commit.nix ];
       systems = [ system ];
-      perSystem = { config, pkgs, system, ... }: {
-        _module.args.pkgs = pkgsFor system;
-        devShells = {
-          default = pkgs.mergeShells config.devShells.pre-commit (pkgs.mkShell {
-            packages = [ pkgs.just ];
-            # inputsFrom = [ pkgs.hello ];
-            # shellHook = '''';
-          });
+      perSystem =
+        {
+          config,
+          pkgs,
+          system,
+          ...
+        }:
+        {
+          _module.args.pkgs = pkgsFor system;
+          devShells = {
+            default = pkgs.mergeShells config.devShells.pre-commit (
+              pkgs.mkShell {
+                packages = [ pkgs.just ];
+                # inputsFrom = [ pkgs.hello ];
+                # shellHook = '''';
+              }
+            );
+          };
+          checks = {
+            "homeConfiguraton_zmrocze@omen" = flake.homeConfigurations."zmrocze@omen".activationPackage;
+          };
         };
-        checks = {
-          "homeConfiguraton_zmrocze@omen" =
-            flake.homeConfigurations."zmrocze@omen".activationPackage;
-        };
-      };
       flake = {
 
         # NixOS configuration entrypoint
@@ -132,14 +165,12 @@
         # Standalone home-manager configuration entrypoint
         # Available through 'home-manager --flake .#your-username@your-hostname'
         homeConfigurations = {
-          "${username}@${hostname}" =
-            home-manager.lib.homeManagerConfiguration {
-              pkgs = pkgsFor system;
-              extraSpecialArgs = { inherit username inputs; };
-              modules = [ (import ./home-manager/home.nix) ];
-            };
+          "${username}@${hostname}" = home-manager.lib.homeManagerConfiguration {
+            pkgs = pkgsFor system;
+            extraSpecialArgs = { inherit username inputs; };
+            modules = [ (import ./home-manager/home.nix) ];
+          };
         };
       };
     };
 }
-

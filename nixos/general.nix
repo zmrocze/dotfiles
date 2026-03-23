@@ -2,7 +2,14 @@
 # This is your system's configuration file.
 # Use this to configure your system environment (it replaces /etc/nixos/configuration.nix)
 
-{ inputs, lib, config, pkgs, ... }: {
+{
+  inputs,
+  lib,
+  config,
+  pkgs,
+  ...
+}:
+{
   # You can import other NixOS modules here
   imports = [
     # If you want to use modules from other flakes (such as nixos-hardware):
@@ -15,7 +22,7 @@
     # Import your generated (nixos-generate-config) hardware configuration
     # ./hardware-configuration.nix
 
-    # options username, hostname 
+    # options username, hostname
     ../modules/username.nix
     (import ./audio.nix { inherit inputs; })
     ./sed.nix
@@ -28,8 +35,7 @@
 
     # This will additionally add your inputs to the system's legacy channels
     # Making legacy nix commands consistent as well, awesome!
-    nixPath = lib.mapAttrsToList (key: value: "${key}=${value.to.path}")
-      config.nix.registry;
+    nixPath = lib.mapAttrsToList (key: value: "${key}=${value.to.path}") config.nix.registry;
 
     gc = {
       automatic = true;
@@ -86,7 +92,9 @@
     # boot.loader.efi.efiSysMountPoint = "/boot/efi";
 
     # maybe crudely fixes https://github.com/warpdotdev/Warp/issues/7205
-    kernel.sysctl = { "fs.inotify.max_user_watches" = 524288 * 2; };
+    kernel.sysctl = {
+      "fs.inotify.max_user_watches" = 524288 * 2;
+    };
   };
 
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
@@ -134,13 +142,14 @@
   };
 
   services = {
+    # Enable the GNOME Desktop Environment.
+    desktopManager.gnome.enable = true;
+    displayManager.gdm.enable = true;
+
     # Enable the X11 windowing system.
     xserver = {
       enable = true;
 
-      # Enable the GNOME Desktop Environment.
-      displayManager.gdm.enable = true;
-      desktopManager.gnome.enable = true;
       # TODO: what is this?
       xkb = {
         variant = "";
@@ -195,7 +204,10 @@
     etc."xdg/user-dirs.defaults".source = etc/user-dirs.defaults;
 
     # this enabled `$ man alias`
-    systemPackages = [ pkgs.man-pages pkgs.man-pages-posix ];
+    systemPackages = [
+      pkgs.man-pages
+      pkgs.man-pages-posix
+    ];
   };
 
   console.keyMap = "pl2";
@@ -211,7 +223,9 @@
     dconf.enable = true;
 
     # enabled after experiancing: https://discourse.nixos.org/t/cant-get-gnupg-to-work-no-pinentry/15373/24?page=2
-    gnupg.agent = { enable = true; };
+    gnupg.agent = {
+      enable = true;
+    };
   };
 
   virtualisation.docker = {

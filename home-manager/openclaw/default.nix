@@ -1,12 +1,18 @@
-{ inputs, lib, config, ... }:
-let cfg = config.my.openclaw;
-in {
+{
+  inputs,
+  lib,
+  config,
+  ...
+}:
+let
+  cfg = config.my.openclaw;
+in
+{
   imports = [ inputs.nix-openclaw.homeManagerModules.openclaw ];
 
-  options.my.openclaw.enable =
-    lib.mkEnableOption "OpenClaw AI assistant gateway" // {
-      default = true;
-    };
+  options.my.openclaw.enable = lib.mkEnableOption "OpenClaw AI assistant gateway" // {
+    default = true;
+  };
 
   config = lib.mkIf cfg.enable {
 
@@ -20,8 +26,17 @@ in {
       documents = ./documents;
 
       # Drop built-in tools that you already install elsewhere to avoid PATH collisions.
-      excludeTools =
-        [ "ripgrep" ]; # "git" auto-excluded via programs.git.enable
+      # more included in openclaw
+      excludeTools = [
+        "ripgrep"
+        "python3"
+        # "nodejs"
+        # "pnpm"
+        "curl"
+        "jq"
+        "ffmpeg"
+        "spotify-player"
+      ]; # "git" auto-excluded via programs.git.enable
       # Override the entire built-in toolchain list (see nix-openclaw nix/tools/extended.nix).
       # toolNames = [ "nodejs_22" "pnpm_10" "summarize" ];
 
@@ -60,8 +75,7 @@ in {
         };
 
         channels.telegram = {
-          tokenFile =
-            "~/.config/secrets/telegram-bot/openclaw-omen-water-bot.txt";
+          tokenFile = "~/.config/secrets/telegram-bot/openclaw-omen-water-bot.txt";
           # Telegram user IDs allowed to interact (get yours from @userinfobot).
           # allowFrom = [ 12345678 ];
           # Require @mention in all group chats so the bot doesn't respond to every message.
@@ -166,8 +180,7 @@ in {
         # camsnap.enable = false;
         # gogcli.enable = true;
         # goplaces.enable = true;     # enabled by default
-        bird.enable =
-          false; # macOS only - explicitly disabled due to bird alias removal
+        bird.enable = false; # macOS only - explicitly disabled due to bird alias removal
         # sonoscli.enable = false;
         # imsg.enable = false;        # macOS only
       };

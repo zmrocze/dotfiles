@@ -1,13 +1,14 @@
 # This is your home-manager configuration file
 # Use this to configure your home environment (it replaces ~/.config/nixpkgs/home.nix)
-{ username, pkgs, ... }: {
+{ username, pkgs, ... }:
+{
   # You can import other home-manager modules here
   imports = [
     ./packages.nix
     zsh/zsh.nix
     gnome/gnome.nix
     openclaw/default.nix
-    #  inputs.nur.nixosModules.nur 
+    #  inputs.nur.nixosModules.nur
   ];
 
   home = {
@@ -27,10 +28,12 @@
     home-manager.enable = true;
     git = {
       enable = true;
-      userEmail = "karolochmanmilarski@gmail.com";
-      userName = "zmrocze";
-      difftastic.enable = true;
-      extraConfig = {
+      signing.format = "openpgp";
+      settings = {
+        user = {
+          name = "zmrocze";
+          email = "karolochmanmilarski@gmail.com";
+        };
         init.defaultBranch = "main";
         core.editor = "micro";
         credential = {
@@ -41,6 +44,7 @@
         };
       };
     };
+    difftastic.enable = true;
     direnv = {
       enable = true;
       enableZshIntegration = true;
