@@ -74,12 +74,20 @@ in
           # controlUi.enabled = false;
         };
 
-        channels.telegram = {
-          tokenFile = "~/.config/secrets/telegram-bot/openclaw-omen-water-bot.txt";
-          # Telegram user IDs allowed to interact (get yours from @userinfobot).
-          # allowFrom = [ 12345678 ];
-          # Require @mention in all group chats so the bot doesn't respond to every message.
-          groups."*".requireMention = true;
+        channels = {
+          telegram = {
+            tokenFile = "~/.config/secrets/telegram-bot/openclaw-omen-water-bot.txt";
+            # Telegram user IDs allowed to interact (get yours from @userinfobot).
+            # allowFrom = [ 12345678 ];
+            # Require @mention in all group chats so the bot doesn't respond to every message.
+            groups."*".requireMention = true;
+            allowFrom = [ "5755338430" ];
+          };
+          whatsapp = {
+            enabled = true;
+            dmpolicy = "pairing";
+            allowFrom = [ "+48505660863" ]; # Replace with your actual WhatsApp number
+          };
         };
 
         # --- Security: tool execution policy ---
@@ -184,6 +192,16 @@ in
         # sonoscli.enable = false;
         # imsg.enable = false;        # macOS only
       };
+
+      # customPlugins = [
+      #   { source = "github:openclaw/nix-steipete-tools?dir=tools/camsnap"; }
+      #   { source = "github:openclaw/nix-steipete-tools?dir=tools/summarize"; }
+      #   { source = "github:openclaw/nix-steipete-tools?dir=tools/gogcli"; }
+
+      #   # You can also point to your own custom flakes:
+      #   # { source = "github:your-username/your-custom-plugin"; }
+      #   # { source = "path:/home/user/code/my-local-plugin"; }
+      # ];
 
       # --- Custom / community plugins ---
       # source: flake URI (github:owner/repo or path:/local/checkout).

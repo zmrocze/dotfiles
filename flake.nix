@@ -66,7 +66,7 @@
       my-lib,
       nixpkgs-24-11,
       nixpkgs-25-05,
-      nixpkgs-unstable,
+      # nixpkgs-unstable,
       nixai,
       claro,
       nix-openclaw,
@@ -82,7 +82,7 @@
             nixpkgs-23-05
             nixpkgs-24-11
             nixpkgs-25-05
-            nixpkgs-unstable
+            # nixpkgs-unstable
             my-lib
             nixai
             claro

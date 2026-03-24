@@ -4,4 +4,5 @@
 - OS: NixOS (x86_64-linux)
 - Shell: zsh
 - Editor: Windsurf
-- Preferences: functional style, DRY, minimal comments, short code.
+- Code Preferences: functional style, DRY, succinct code.
+- Preferences: succinct but deep, logical, clear, deep not shallow explanations
