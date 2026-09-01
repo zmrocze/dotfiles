@@ -65,6 +65,7 @@
           f2fs-tools
           gcc13
           gdb
+          git-filter-repo
           bear
           cachix
           difftastic
@@ -152,7 +153,8 @@
         ++ [
           aliza # mri scans
           antigravity # google's agentic code editor
-          claro # Claro desktop app
+          claro # Claro desktop app, overwritten with env variables
+          claro-notification-schedule # claro
           code-cursor # ai code editor
           firefox
           dconf-editor

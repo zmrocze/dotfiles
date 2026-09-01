@@ -47,8 +47,8 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1774224511,
-        "narHash": "sha256-PuIQUSSBGfsWR+++8ko7EJXrxJXZ5b5YYVfh9qH8cEc=",
+        "lastModified": 1788264327,
+        "narHash": "sha256-jlcIZ2ReLBCMoUJnI8sIZhPyrZE0zde/95VjZrwiGuI=",
         "path": "/home/zmrocze/code/python/claro",
         "type": "path"
       },

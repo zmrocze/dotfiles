@@ -39,10 +39,45 @@ rec {
             #   warp-terminal # newer, hopefully not broken
             #   windsurf bitwig-studio;
 
-            inherit (claro.packages.${system}) claro;
-
-            # from flakes
             nixai = nixai.packages.${system}.default;
+          }
+        )
+        (
+          final: _:
+          let
+
+            wrapClaro =
+              name: package:
+              final.symlinkJoin {
+                inherit name;
+                paths = [ package ];
+                nativeBuildInputs = [ final.makeWrapper ];
+                postBuild = ''
+                  wrapProgram $out/bin/claro \
+                    --set LLM_PROVIDER grok \
+                    --set LLM_TEMPERATURE 0.1 \
+                    --set MEMORY_PROVIDER zep \
+                    --set ZEP_USER_ID zmrocze \
+                    --set ZEP_USER_FIRST_NAME Karol \
+                    --set ZEP_USER_LAST_NAME ""
+                '';
+              };
+
+            claro-notification-schedule = final.symlinkJoin {
+              name = "claro-notification-schedule";
+              paths = [ claro.packages.${system}.claro ];
+              postBuild = ''
+                # Remove the specific binary symlink from the new environment
+                rm $out/bin/claro
+              '';
+            };
+
+          in
+          {
+            claro = wrapClaro "claro" claro.packages.${system}.claro;
+            inherit claro-notification-schedule;
+            # claro-notification = wrapClaro "claro" (claro.packages.${system}).claro-notification;
+            # claro = wrapClaro "claro" (claro.packages.${system}).claro;
           }
         )
       ];
