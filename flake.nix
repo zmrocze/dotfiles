@@ -7,6 +7,7 @@
     # Nixpkgs
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-25-05.url = "github:nixos/nixpkgs/nixos-25.05";
+    nixpkgs-26-05.url = "github:nixos/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-23-05.url = "github:nixos/nixpkgs/nixos-23.05";
     nixpkgs-24-11.url = "github:nixos/nixpkgs/nixos-24.11";
@@ -66,7 +67,8 @@
       my-lib,
       nixpkgs-24-11,
       nixpkgs-25-05,
-      # nixpkgs-unstable,
+      nixpkgs-unstable,
+      nixpkgs-26-05,
       nixai,
       claro,
       nix-openclaw,
@@ -82,7 +84,8 @@
             nixpkgs-23-05
             nixpkgs-24-11
             nixpkgs-25-05
-            # nixpkgs-unstable
+            nixpkgs-26-05
+            nixpkgs-unstable
             my-lib
             nixai
             claro

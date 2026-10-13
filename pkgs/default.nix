@@ -3,7 +3,8 @@
   nixpkgs-23-05,
   nixpkgs-24-11,
   nixpkgs-25-05,
-  # nixpkgs-unstable,
+  nixpkgs-26-05,
+  nixpkgs-unstable,
   my-lib,
   nixai,
   claro,
@@ -24,13 +25,15 @@ rec {
             pkgs2305 = pkgs2305For system;
             pkgs2411 = pkgs2411For system;
             pkgs2505 = pkgs2505For system;
+            pkgs2605 = pkgs2605For system;
             # pkgs2405 = pkgs2405For system;
-            # pkgsUnstable = pkgsUnstableFor system;
+            pkgsUnstable = pkgsUnstableFor system;
           in
           {
             inherit (pkgs2305) aliza;
             inherit (pkgs2411) sedutil;
             inherit (pkgs2505) helvum;
+            inherit (pkgs2605) windsurf;
             # nixpkgs-23-05.haskellPackages.cabal-plan =
             #   pkgs2305.haskellPackages.cabal-plan;
 
@@ -131,13 +134,22 @@ rec {
         allowUnfreePredicate = _: true;
       };
     };
-  # pkgsUnstableFor =
-  #   system:
-  #   import nixpkgs-unstable {
-  #     inherit system;
-  #     config = {
-  #       allowUnfree = true;
-  #       allowUnfreePredicate = _: true;
-  #     };
-  #   };
+  pkgsUnstableFor =
+    system:
+    import nixpkgs-unstable {
+      inherit system;
+      config = {
+        allowUnfree = true;
+        allowUnfreePredicate = _: true;
+      };
+    };
+  pkgs2605For =
+      system:
+      import nixpkgs-26-05 {
+        inherit system;
+        config = {
+          allowUnfree = true;
+          allowUnfreePredicate = _: true;
+        };
+    };
 }
