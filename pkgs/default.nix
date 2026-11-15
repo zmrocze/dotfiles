@@ -4,7 +4,7 @@
   nixpkgs-24-11,
   nixpkgs-25-05,
   nixpkgs-26-05,
-  nixpkgs-unstable,
+  # nixpkgs-unstable,
   my-lib,
   nixai,
   claro,
@@ -27,7 +27,7 @@ rec {
             pkgs2505 = pkgs2505For system;
             pkgs2605 = pkgs2605For system;
             # pkgs2405 = pkgs2405For system;
-            pkgsUnstable = pkgsUnstableFor system;
+            # pkgsUnstable = pkgsUnstableFor system;
           in
           {
             inherit (pkgs2305) aliza;
@@ -134,22 +134,22 @@ rec {
         allowUnfreePredicate = _: true;
       };
     };
-  pkgsUnstableFor =
+  # pkgsUnstableFor =
+  #   system:
+  #   import nixpkgs-unstable {
+  #     inherit system;
+  #     config = {
+  #       allowUnfree = true;
+  #       allowUnfreePredicate = _: true;
+  #     };
+  #   };
+  pkgs2605For =
     system:
-    import nixpkgs-unstable {
+    import nixpkgs-26-05 {
       inherit system;
       config = {
         allowUnfree = true;
         allowUnfreePredicate = _: true;
       };
-    };
-  pkgs2605For =
-      system:
-      import nixpkgs-26-05 {
-        inherit system;
-        config = {
-          allowUnfree = true;
-          allowUnfreePredicate = _: true;
-        };
     };
 }
