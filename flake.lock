@@ -57,6 +57,26 @@
         "type": "path"
       }
     },
+    "claude-desktop-nix-flake": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1790632875,
+        "narHash": "sha256-ovY0ssXI4mfcLMa/bS5azndpke3qa0QOOxJgmj7sAXw=",
+        "owner": "poeck",
+        "repo": "claude-desktop-nix-flake",
+        "rev": "55ba585546fe222bf18f391a98c1ee60f79684d2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "poeck",
+        "repo": "claude-desktop-nix-flake",
+        "type": "github"
+      }
+    },
     "devenv": {
       "inputs": {
         "cachix": "cachix",
@@ -1292,6 +1312,7 @@
     "root": {
       "inputs": {
         "claro": "claro",
+        "claude-desktop-nix-flake": "claude-desktop-nix-flake",
         "flake-parts": "flake-parts_4",
         "home-manager": "home-manager",
         "musnix": "musnix",

@@ -9,6 +9,7 @@
   nixai,
   claro,
   nix-openclaw,
+  claude-desktop-nix-flake,
 }:
 rec {
   pkgsFor =
@@ -18,6 +19,7 @@ rec {
       overlays = [
         my-lib.overlays.default
         nix-openclaw.overlays.default
+        claude-desktop-nix-flake.overlays.default
         # (final: _: local-lib'.overlay' final )
         (
           _: _:

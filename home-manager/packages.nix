@@ -137,6 +137,8 @@
         let
           vm = [
             qemu
+            OVMF # claude-desktop cowork
+            virtiofsd # claude-desktop cowork
             gnome-boxes
             wineWow64Packages.stableFull
             (lutris.override {
@@ -156,6 +158,7 @@
           claro # Claro desktop app, overwritten with env variables
           claro-notification-schedule # claro
           code-cursor # ai code editor
+          claude-desktop
           firefox
           dconf-editor
           gnome-terminal # terminal emulator

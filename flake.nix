@@ -52,6 +52,11 @@
     musnix.url = "github:musnix/musnix";
 
     nix-openclaw.url = "github:openclaw/nix-openclaw";
+
+    claude-desktop-nix-flake = {
+      url = "github:poeck/claude-desktop-nix-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # zsh-autocomplete = {
     #   url = "github:marlonrichert/zsh-autocomplete";
     #   flake = false;
@@ -72,6 +77,7 @@
       nixai,
       claro,
       nix-openclaw,
+      claude-desktop-nix-flake,
       ...
     }@inputs:
     let
@@ -85,11 +91,12 @@
             nixpkgs-24-11
             nixpkgs-25-05
             nixpkgs-26-05
-            nixpkgs-unstable
+            # nixpkgs-unstable
             my-lib
             nixai
             claro
             nix-openclaw
+            claude-desktop-nix-flake
             ;
         })
         pkgsFor
