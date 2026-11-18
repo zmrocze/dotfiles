@@ -91,7 +91,7 @@
             nixpkgs-24-11
             nixpkgs-25-05
             nixpkgs-26-05
-            # nixpkgs-unstable
+            nixpkgs-unstable
             my-lib
             nixai
             claro
