@@ -1,10 +1,16 @@
-{ mypkgs, inputs, local-lib, lib, ... }: {
+{
+  mypkgs,
+  inputs,
+  local-lib,
+  lib,
+  ...
+}:
+{
   imports = [
-    ../general.nix
-    ../barplus-hardware.nix
-    ../../modules/username.nix
+    ../modules/nixos/general.nix
+    ./hardware/barplus.nix
     (local-lib.hm-module-2-nixos-module {
-      hm-module = import ../../home-manager/home.nix;
+      hm-module = import ../home-manager/hosts/default.nix;
       extraSpecialArgs = {
         inherit inputs;
         username = "zmrocze";

@@ -30,5 +30,16 @@ apply-home:
     just regenerate-dconf-nix
     bash apply-home.sh
 
+# macOS (nemo); run on the mac
+build-darwin:
+    darwin-rebuild build --flake .#nemo
+
+apply-darwin:
+    bash apply-darwin.sh
+
+# evaluate the darwin config without building (works from linux)
+eval-darwin:
+    nix eval --raw .#darwinConfigurations.nemo.system.drvPath
+
 pendlive-iso:
     nixos-generate --format iso --flake .#pendlive -o pendlive-iso

@@ -1,22 +1,28 @@
-{ inputs, mypkgs, mylib, config, lib, ... }:
+{
+  inputs,
+  mypkgs,
+  mylib,
+  config,
+  lib,
+  ...
+}:
 let
   username = "test";
   hostname = "pendlive";
-in {
+in
+{
   imports = [
     "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
     # Provide an initial copy of the NixOS channel so that the user
     # doesn't need to run "nix-channel --update" first.
     "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/channel.nix"
 
-    ../general.nix
+    ../modules/nixos/general.nix
 
     (mylib.hm-module-2-nixos-module {
-      hm-module = import ../../home-manager/hosts/default.nix;
+      hm-module = import ../home-manager/hosts/default.nix;
       extraSpecialArgs = { inherit username inputs; };
     })
-
-    ../../modules/username.nix
   ];
 
   inherit username hostname;

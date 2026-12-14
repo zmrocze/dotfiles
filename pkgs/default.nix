@@ -11,15 +11,24 @@
   nix-openclaw,
   claude-desktop-nix-flake,
 }:
+let
+  inherit (nixpkgs) lib;
+in
 rec {
   pkgsFor =
     system:
+    let
+      isLinux = lib.hasSuffix "-linux" system;
+    in
     import nixpkgs {
       inherit system;
       overlays = [
         my-lib.overlays.default
         nix-openclaw.overlays.default
-        claude-desktop-nix-flake.overlays.default
+      ]
+      # claude-desktop-nix-flake supports linux only; on darwin the app comes from the `claude` brew cask
+      ++ lib.optional isLinux claude-desktop-nix-flake.overlays.default
+      ++ [
         # (final: _: local-lib'.overlay' final )
         (
           _: _:
@@ -109,7 +118,10 @@ rec {
           in
           {
             claro = wrapClaro "claro" claro.packages.${system}.claro;
-            inherit claro-notification-schedule claude-desktop;
+            inherit claro-notification-schedule;
+          }
+          // lib.optionalAttrs isLinux {
+            inherit claude-desktop;
             # claro-notification = wrapClaro "claro" (claro.packages.${system}).claro-notification;
             # claro = wrapClaro "claro" (claro.packages.${system}).claro;
           }

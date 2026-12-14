@@ -20,8 +20,7 @@
 
   # boot.initrd.availableKernelModules = ["usbhid" "usb_storage" "sd_mod" "rtsx_pci_sdmmc" ];
 
-  boot.initrd.luks.devices."root".device =
-    "/dev/disk/by-uuid/59c0c07a-638f-4743-942c-fd29fef3a169";
+  boot.initrd.luks.devices."root".device = "/dev/disk/by-uuid/59c0c07a-638f-4743-942c-fd29fef3a169";
 
   fileSystems = {
     "/" = {
