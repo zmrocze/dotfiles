@@ -1,13 +1,14 @@
 # cheatsheet:
-# 
+#
 # # The /dev/*midi* devices are just for compatibility with the legacy OSS interface; the actual ALSA devices are in /dev/snd/.
 # # To show incoming MIDI messages, run `aseqdump -p xxx` with the port name shown by `aseqdump -l`.
-# 
+#
 
 { inputs }:
 { config, lib, ... }:
 with lib;
-with types; {
+with types;
+{
   # package helvum
 
   imports = [ inputs.musnix.nixosModules.musnix ];
@@ -40,7 +41,9 @@ with types; {
         '';
       };
 
-      hardware = { bluetooth.enable = true; };
+      hardware = {
+        bluetooth.enable = true;
+      };
     }
     (mkIf (!config.my-sound.useMusenix) {
       security.rtkit.enable = true;

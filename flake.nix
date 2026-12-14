@@ -30,8 +30,11 @@
 
     nixai.url = "github:olafkfreund/nix-ai-help";
 
-    claro = {
-      url = "path:/home/zmrocze/code/python/claro";
+    claro.url = "github:zmrocze/claro";
+
+    nix-darwin = {
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     flake-parts.url = "github:hercules-ci/flake-parts";
@@ -78,6 +81,7 @@
       claro,
       nix-openclaw,
       claude-desktop-nix-flake,
+      nix-darwin,
       ...
     }@inputs:
     let
@@ -104,10 +108,14 @@
       hostname = "omen";
       username = "zmrocze";
       system = "x86_64-linux";
+      darwinSystem = "aarch64-darwin";
     in
     flake-parts.lib.mkFlake { inherit inputs; } rec {
       imports = [ ./pre-commit.nix ];
-      systems = [ system ];
+      systems = [
+        system
+        darwinSystem
+      ];
       perSystem =
         {
           config,
@@ -126,9 +134,15 @@
               }
             );
           };
-          checks = {
-            "homeConfiguraton_zmrocze@omen" = flake.homeConfigurations."zmrocze@omen".activationPackage;
-          };
+          checks =
+            if system == "x86_64-linux" then
+              {
+                "homeConfiguraton_zmrocze@omen" = flake.homeConfigurations."zmrocze@omen".activationPackage;
+              }
+            else if system == darwinSystem then
+              { darwinConfiguration_nemo = flake.darwinConfigurations.nemo.system; }
+            else
+              { };
         };
       flake = {
 
@@ -140,7 +154,7 @@
               inherit inputs;
               mypkgs = pkgsFor system;
             };
-            modules = [ ./nixos/hosts/omen.nix ];
+            modules = [ ./hosts/omen.nix ];
           };
           "pendlive" = nixpkgs.lib.nixosSystem {
             specialArgs = {
@@ -148,7 +162,7 @@
               mypkgs = pkgsFor system;
               mylib = local-lib;
             };
-            modules = [ ./nixos/hosts/pendlive.nix ];
+            modules = [ ./hosts/pendlive.nix ];
           };
           "omen-w-hm" = nixpkgs.lib.nixosSystem {
             specialArgs = {
@@ -156,9 +170,9 @@
               mypkgs = pkgsFor system;
             };
             modules = [
-              ./nixos/hosts/omen.nix
+              ./hosts/omen.nix
               (local-lib.hm-module-2-nixos-module {
-                hm-module = import ./home-manager/home.nix;
+                hm-module = import ./home-manager/hosts/omen.nix;
                 extraSpecialArgs = { inherit inputs username; };
               })
             ];
@@ -168,7 +182,28 @@
               inherit inputs local-lib;
               mypkgs = pkgsFor system;
             };
-            modules = [ ./nixos/hosts/barplus.nix ];
+            modules = [ ./hosts/barplus.nix ];
+          };
+        };
+
+        # nix-darwin (macOS) configuration entrypoint
+        # Available through 'darwin-rebuild --flake .#your-hostname'
+        darwinConfigurations = {
+          "nemo" = nix-darwin.lib.darwinSystem {
+            specialArgs = {
+              inherit inputs;
+              mypkgs = pkgsFor darwinSystem;
+            };
+            modules = [
+              ./hosts/nemo.nix
+              (local-lib.hm-module-2-darwin-module {
+                hm-module = import ./home-manager/hosts/nemo.nix;
+                extraSpecialArgs = {
+                  inherit inputs;
+                  username = "zwierzy"; # keep in sync with hosts/nemo.nix
+                };
+              })
+            ];
           };
         };
 
@@ -178,7 +213,7 @@
           "${username}@${hostname}" = home-manager.lib.homeManagerConfiguration {
             pkgs = pkgsFor system;
             extraSpecialArgs = { inherit username inputs; };
-            modules = [ (import ./home-manager/home.nix) ];
+            modules = [ (import ./home-manager/hosts/omen.nix) ];
           };
         };
       };

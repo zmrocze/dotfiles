@@ -47,14 +47,17 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1788440893,
-        "narHash": "sha256-7dh/5947+7+3uiq0bTwYgPnX57UdeDME7HwiwKufwjA=",
-        "path": "/home/zmrocze/code/python/claro",
-        "type": "path"
+        "lastModified": 1788440892,
+        "narHash": "sha256-woHwt3vWUHmNHWqSHMAdG39IFWD1dTQ+gnMXLARv+cQ=",
+        "owner": "zmrocze",
+        "repo": "claro",
+        "rev": "27106f383f0c6ab45841b2d607aa7bc995ec3f2c",
+        "type": "github"
       },
       "original": {
-        "path": "/home/zmrocze/code/python/claro",
-        "type": "path"
+        "owner": "zmrocze",
+        "repo": "claro",
+        "type": "github"
       }
     },
     "claude-desktop-nix-flake": {
@@ -683,6 +686,27 @@
         "owner": "cachix",
         "ref": "devenv-2.30",
         "repo": "nix",
+        "type": "github"
+      }
+    },
+    "nix-darwin": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792800221,
+        "narHash": "sha256-53jIZEWNh96irEXhsMZFoNhLJgGSU3nYl1i4wFQHAsU=",
+        "owner": "nix-darwin",
+        "repo": "nix-darwin",
+        "rev": "d31953cf55f9027a56e9be938daf5db8c5655663",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-darwin",
+        "ref": "nix-darwin-26.05",
+        "repo": "nix-darwin",
         "type": "github"
       }
     },
@@ -1317,6 +1341,7 @@
         "home-manager": "home-manager",
         "musnix": "musnix",
         "my-lib": "my-lib_2",
+        "nix-darwin": "nix-darwin",
         "nix-openclaw": "nix-openclaw",
         "nixai": "nixai",
         "nixpkgs": "nixpkgs_13",
