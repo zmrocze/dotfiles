@@ -119,10 +119,19 @@ in
   # A hidutil mapping (system.keyboard.userKeyMapping) would conflict with it.
   # After first install: open Karabiner-Elements once and approve the driver extension
   # and Input Monitoring in System Settings.
-  # The config file is a read-only nix store link, so edit it here, not in the Karabiner GUI.
   homebrew.casks = [ "karabiner-elements" ];
-  home-manager.users.${config.username}.xdg.configFile."karabiner/karabiner.json".text =
-    builtins.toJSON karabinerConfig;
+  home-manager.users.${config.username} =
+    { lib, ... }:
+    {
+      # Karabiner wants to write its own config, so install a writable copy (not a nix-store symlink).
+      # Each switch overwrites it, so edit the config here; changes made in the Karabiner GUI don't last.
+      home.activation.karabinerConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        target="$HOME/.config/karabiner/karabiner.json"
+        run mkdir -p "$(dirname "$target")"
+        run rm -f "$target"
+        run install -m 644 ${builtins.toFile "karabiner.json" (builtins.toJSON karabinerConfig)} "$target"
+      '';
+    };
 
   system = {
     # Global shortcuts: command + 1..9 switches to Desktop (Space) 1..9.
