@@ -78,6 +78,7 @@
       "firefox"
       "git-credential-manager" # git credential.helper, see home-manager/darwin.nix
       "spotify"
+      "keycastr"
     ];
   };
 }
