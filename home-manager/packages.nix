@@ -70,7 +70,6 @@
           cachix
           difftastic
           graphviz
-          nixai # cli ai assistant with nixos context
           nixos-generators
           ollama-rocm
           jupyter

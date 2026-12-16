@@ -6,7 +6,6 @@
   nixpkgs-26-05,
   nixpkgs-unstable,
   my-lib,
-  nixai,
   claro,
   nix-openclaw,
   claude-desktop-nix-flake,
@@ -53,8 +52,6 @@ rec {
               ; # bitwig-studio
             #   warp-terminal # newer, hopefully not broken
             #   windsurf bitwig-studio;
-
-            nixai = nixai.packages.${system}.default;
           }
         )
         (

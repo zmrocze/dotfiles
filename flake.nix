@@ -28,8 +28,6 @@
     # everything match nicely? Try nix-colors!
     # nix-colors.url = "github:misterio77/nix-colors";
 
-    nixai.url = "github:olafkfreund/nix-ai-help";
-
     claro.url = "github:zmrocze/claro";
 
     nix-darwin = {
@@ -77,7 +75,6 @@
       nixpkgs-25-05,
       nixpkgs-unstable,
       nixpkgs-26-05,
-      nixai,
       claro,
       nix-openclaw,
       claude-desktop-nix-flake,
@@ -97,7 +94,6 @@
             nixpkgs-26-05
             nixpkgs-unstable
             my-lib
-            nixai
             claro
             nix-openclaw
             claude-desktop-nix-flake
