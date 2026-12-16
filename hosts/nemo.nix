@@ -17,6 +17,60 @@ let
   #   right control <-> right option
   # Physical left option (= command after remap): pressed and released alone within 250ms
   # sends cmd+space (Spotlight) on release. With another key, or held longer, it's a plain command.
+  # macOS "Switch to Desktop N" shortcuts (symbolic hotkey ids 118..126 = Desktop 1..9),
+  # bound to command + N. Command here is the physical option key, after the Karabiner remap.
+  # parameters = [ ascii-code virtual-keycode modifier-mask ]
+  digitKeyCodes = [
+    18
+    19
+    20
+    21
+    23
+    22
+    26
+    28
+    25
+  ]; # keys 1..9
+  commandMask = 1048576;
+  switchToDesktopHotKeys = builtins.listToAttrs (
+    builtins.genList (i: {
+      name = toString (118 + i);
+      value = {
+        enabled = true;
+        value = {
+          type = "standard";
+          parameters = [
+            (49 + i)
+            (builtins.elemAt digitKeyCodes i)
+            commandMask
+          ];
+        };
+      };
+    }) 9
+  );
+
+  # "Move left/right a space": [ 65535 arrow-keycode ctrl+fn(+shift) ], all disabled
+  disabledSpaceArrowHotKeys =
+    let
+      off = keyCode: mask: {
+        enabled = false;
+        value = {
+          type = "standard";
+          parameters = [
+            65535
+            keyCode
+            mask
+          ];
+        };
+      };
+    in
+    {
+      "79" = off 123 8650752; # ctrl + left
+      "80" = off 123 8781824; # ctrl + shift + left
+      "81" = off 124 8650752; # ctrl + right
+      "82" = off 124 8781824; # ctrl + shift + right
+    };
+
   karabinerConfig = {
     profiles = [
       {
@@ -69,4 +123,19 @@ in
   homebrew.casks = [ "karabiner-elements" ];
   home-manager.users.${config.username}.xdg.configFile."karabiner/karabiner.json".text =
     builtins.toJSON karabinerConfig;
+
+  system = {
+    # Global shortcuts: command + 1..9 switches to Desktop (Space) 1..9.
+    # A desktop's shortcut only works once that desktop exists (add them in Mission Control).
+    # Also disables "Move left/right a space" (ids 79..82, ctrl (+shift) + left/right arrow),
+    # so ctrl+arrows reach the terminal for word movement (see home-manager/zsh/zshrc).
+    defaults.CustomUserPreferences."com.apple.symbolichotkeys".AppleSymbolicHotKeys =
+      switchToDesktopHotKeys // disabledSpaceArrowHotKeys;
+    # keep desktops in a fixed order, so number N is always the same desktop
+    defaults.dock.mru-spaces = false;
+    # reload symbolic hotkeys without logging out
+    activationScripts.postActivation.text = ''
+      sudo -u ${config.username} /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+    '';
+  };
 }

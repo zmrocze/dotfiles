@@ -100,8 +100,37 @@ bindkey -e                                                      # emacs bindings
 # Navigate words with ctrl+arrow keys
 # bindkey '^[Oc' forward-word                                     #
 # bindkey '^[Od' backward-word                                    #
-bindkey '^[[1;5D' backward-word                                 #
-bindkey '^[[1;5C' forward-word                                  #
+
+# Cursor movement with shift-selection (zle region = text between MARK and CURSOR):
+#   home / end (fn+left / fn+right on a mac)  -> beginning / end of line
+#   ctrl+left / ctrl+right                    -> one word left / right
+#   + shift                                   -> same move, extending the selection
+# A plain move clears the selection.
+function _select-move {
+  (( REGION_ACTIVE )) || { MARK=$CURSOR; REGION_ACTIVE=1 }
+  zle .${WIDGET#select-}
+}
+function _deselect-move {
+  REGION_ACTIVE=0
+  zle .${WIDGET#deselect-}
+}
+for w in beginning-of-line end-of-line backward-word forward-word; do
+  zle -N select-$w _select-move
+  zle -N deselect-$w _deselect-move
+done
+unset w
+# terminals differ in what they send for these keys, so bind every common variant
+function _bindkeys { local widget=$1; shift; local k; for k; do bindkey "$k" $widget; done }
+_bindkeys deselect-beginning-of-line '^[[H' '^[OH' '^[[1~' '^[[7~'   # home
+_bindkeys deselect-end-of-line       '^[[F' '^[OF' '^[[4~' '^[[8~'   # end
+_bindkeys select-beginning-of-line   '^[[1;2H' '^[[7$'               # shift+home
+_bindkeys select-end-of-line         '^[[1;2F' '^[[8$'               # shift+end
+_bindkeys deselect-backward-word     '^[[1;5D' '^[[5D' '^[Od'        # ctrl+left
+_bindkeys deselect-forward-word      '^[[1;5C' '^[[5C' '^[Oc'        # ctrl+right
+_bindkeys select-backward-word       '^[[1;6D'                       # ctrl+shift+left
+_bindkeys select-forward-word        '^[[1;6C'                       # ctrl+shift+right
+unfunction _bindkeys
+
 bindkey '^H' backward-kill-word                                 # delete previous word with ctrl+backspace
 bindkey '^[[Z' undo                                             # Shift+tab undo last action
 

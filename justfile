@@ -37,6 +37,12 @@ build-darwin:
 apply-darwin:
     bash apply-darwin.sh
 
+# first-time setup on the mac, before darwin-rebuild exists.
+# Needs nix (https://nixos.org/download) and Homebrew (https://brew.sh) installed first.
+# Runs darwin-rebuild from the nix-darwin version locked in flake.lock.
+bootstrap-darwin:
+    sudo nix --extra-experimental-features 'nix-command flakes' run --inputs-from . nix-darwin#darwin-rebuild -- switch --flake .#nemo
+
 # evaluate the darwin config without building (works from linux)
 eval-darwin:
     nix eval --raw .#darwinConfigurations.nemo.system.drvPath
