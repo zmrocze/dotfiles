@@ -76,6 +76,7 @@
       "claude" # Claude desktop (the nix claude-desktop flake is linux-only)
       "visual-studio-code"
       "firefox"
+      "git-credential-manager" # git credential.helper, see home-manager/darwin.nix
       "spotify"
     ];
   };

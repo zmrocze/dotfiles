@@ -1,5 +1,5 @@
 # Linux-only home-manager configuration
-{ username, ... }:
+{ username, pkgs, ... }:
 {
   imports = [
     ./packages.nix
@@ -13,7 +13,10 @@
 
   programs.git.settings = {
     user.email = "karolochmanmilarski@gmail.com";
-    credential.credentialStore = "secretservice";
+    credential = {
+      helper = "${pkgs.git-credential-manager}/bin/git-credential-manager";
+      credentialStore = "secretservice";
+    };
   };
 
   xdg.desktopEntries = {

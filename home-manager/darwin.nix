@@ -9,6 +9,8 @@
   programs.git.settings = {
     user.email = "karol.ochman-milarski@synerise.com";
     credential = {
+      # installed as a brew cask (modules/darwin/packages.nix); the nix package fails to build on darwin
+      helper = "/usr/local/share/gcm-core/git-credential-manager";
       credentialStore = "keychain";
       # self-hosted GitLab isn't auto-detected by git-credential-manager
       "https://gitlab.synerise.com".provider = "gitlab";

@@ -1,6 +1,6 @@
 # This is your home-manager configuration file, shared by Linux and macOS.
 # Platform-specific parts: ./linux.nix, ./darwin.nix. Per-host compositions: ./hosts.
-{ username, pkgs, ... }:
+{ username, ... }:
 {
   # You can import other home-manager modules here
   imports = [
@@ -25,9 +25,7 @@
         user.name = "zmrocze";
         init.defaultBranch = "main";
         core.editor = "micro";
-        # credential.credentialStore is platform-specific
-        credential.helper = "${pkgs.git-credential-manager}/bin/git-credential-manager";
-        # "${config.nur.repos.utybo.git-credential-manager}/bin/git-credential-manager";
+        # credential.helper and credential.credentialStore are platform-specific
       };
     };
     difftastic.enable = true;
