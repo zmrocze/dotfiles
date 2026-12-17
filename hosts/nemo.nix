@@ -1,6 +1,16 @@
 # MacBook, Apple Silicon (M2 Pro)
-{ config, mypkgs, ... }:
+{
+  config,
+  lib,
+  mypkgs,
+  ...
+}:
 let
+  # Physical option + space: true = Spotlight on the main display via Hammerspoon,
+  # false = plain command + space (Spotlight on the active display).
+  # Needs Hammerspoon to have Accessibility, which on this managed Mac only IT can grant.
+  spotlightViaHammerspoon = false;
+
   # Karabiner simple modification: physical key `from` behaves as `to`.
   # Simple modifications run before complex ones, so complex rules below see the remapped keys
   # (e.g. physical fn already is control there).
@@ -298,32 +308,32 @@ let
                 (fnArrow "right_arrow" [ "fn" ] [ (ctrl "e") ] [ ])
               ];
           }
-          {
-            # command here is the physical option key (after the simple modifications).
-            # Hammerspoon (./nemo-hammerspoon.lua) binds ctrl+option+command+space: it focuses the
-            # main display and then opens Spotlight there with command + space.
-            description = "nemo: command+space -> Spotlight on the main display (via Hammerspoon)";
-            manipulators = [
-              {
-                type = "basic";
-                from = {
+        ]
+        ++ lib.optional spotlightViaHammerspoon {
+          # command here is the physical option key (after the simple modifications).
+          # Hammerspoon (./nemo-hammerspoon.lua) binds ctrl+option+command+space: it focuses the
+          # main display and then opens Spotlight there with command + space.
+          description = "nemo: command+space -> Spotlight on the main display (via Hammerspoon)";
+          manipulators = [
+            {
+              type = "basic";
+              from = {
+                key_code = "spacebar";
+                modifiers.mandatory = [ "command" ];
+              };
+              to = [
+                {
                   key_code = "spacebar";
-                  modifiers.mandatory = [ "command" ];
-                };
-                to = [
-                  {
-                    key_code = "spacebar";
-                    modifiers = [
-                      "left_control"
-                      "left_option"
-                      "left_command"
-                    ];
-                  }
-                ];
-              }
-            ];
-          }
-        ];
+                  modifiers = [
+                    "left_control"
+                    "left_option"
+                    "left_command"
+                  ];
+                }
+              ];
+            }
+          ];
+        };
       }
     ];
   };
@@ -364,6 +374,8 @@ in
     };
 
   system = {
+    # no sound when the MacBook powers on
+    startup.chime = false;
     defaults = {
       CustomUserPreferences = {
         # Global shortcuts: ctrl + option + command + 1..9 switches to Desktop (Space) 1..9
