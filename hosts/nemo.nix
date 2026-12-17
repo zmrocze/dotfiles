@@ -149,13 +149,14 @@ let
           }
           {
             # command here is the physical option key (after the simple modifications).
-            # Sends macOS's built-in window shortcuts (Window > Move & Resize, View > Full Screen);
+            # Sends macOS's built-in window shortcuts (Window > Move & Resize);
             # custom menu shortcuts (NSUserKeyEquivalents) are ignored for those menu items.
             #   command + left/right -> fn + ctrl + left/right: tile to left/right half
-            #   command + up         -> ctrl + command + f: toggle full screen
-            # command + down is left alone: macOS only has a full screen toggle, no "exit only".
+            #   command + up         -> fn + ctrl + f: Fill (maximize; not full screen, so the window
+            #                           stays on its numbered desktop and can still be tiled)
+            #   command + down       -> fn + ctrl + r: Return to Previous Size
             # With shift held these don't apply (command+shift+arrows select text).
-            description = "nemo: command+left/right tile window, command+up full screen";
+            description = "nemo: command+left/right tile window, command+up fill, command+down restore";
             manipulators =
               let
                 cmdKey = from: to: modifiers: {
@@ -179,10 +180,8 @@ let
               [
                 (cmdKey "left_arrow" "left_arrow" fnCtrl)
                 (cmdKey "right_arrow" "right_arrow" fnCtrl)
-                (cmdKey "up_arrow" "f" [
-                  "left_control"
-                  "left_command"
-                ])
+                (cmdKey "up_arrow" "f" fnCtrl)
+                (cmdKey "down_arrow" "r" fnCtrl)
               ];
           }
           {
