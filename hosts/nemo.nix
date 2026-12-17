@@ -43,7 +43,7 @@ let
   #   right option <-> right command
   #   ` ~ key <-> § key (grave_accent_and_tilde <-> non_us_backslash)
   # Physical left option (= command after remap): pressed and released alone within 250ms
-  # sends cmd+space (Spotlight) on release. With another key, or held longer, it's a plain command.
+  # opens Mission Control + Spotlight on release. With another key, or held longer, it's a plain command.
   # Physical command key (= option after remap), exceptions:
   #   + 1..9 -> command + N (go to tab N); + tab -> command + tab (app switcher, stays open while held)
   # Physical option key (= command after remap), exception:
@@ -121,8 +121,9 @@ let
         ];
         complex_modifications.rules = [
           {
-            # left_command here is the physical left option (after the simple modifications)
-            description = "nemo: tap left command alone -> Spotlight";
+            # left_command here is the physical left option (after the simple modifications).
+            # Tapped alone: Mission Control (overview of spaces) and Spotlight on top, like GNOME's overview.
+            description = "nemo: tap left command alone -> Mission Control + Spotlight";
             manipulators = [
               {
                 type = "basic";
@@ -132,6 +133,7 @@ let
                 };
                 to = [ { key_code = "left_command"; } ];
                 to_if_alone = [
+                  { key_code = "mission_control"; }
                   {
                     key_code = "spacebar";
                     modifiers = [ "left_command" ];
