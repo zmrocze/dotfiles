@@ -6,23 +6,30 @@
 
   home.homeDirectory = "/Users/${username}";
 
-  programs.git.settings = {
-    user.email = "karol.ochman-milarski@synerise.com";
-    credential = {
-      # installed as a brew cask (modules/darwin/packages.nix); the nix package fails to build on darwin
-      helper = "/usr/local/share/gcm-core/git-credential-manager";
-      credentialStore = "keychain";
-      # self-hosted GitLab isn't auto-detected by git-credential-manager
-      "https://gitlab.synerise.com".provider = "gitlab";
+  programs = {
+    git = {
+      # use Apple's /usr/bin/git: its curl trusts the macOS keychain (Cloudflare WARP's TLS-inspection
+      # root CA), nix's openssl-based git doesn't. home-manager still writes the git config.
+      package = null;
+      settings = {
+        user.email = "karol.ochman-milarski@synerise.com";
+        credential = {
+          # installed as a brew cask (modules/darwin/packages.nix); the nix package fails to build on darwin
+          helper = "/usr/local/share/gcm-core/git-credential-manager";
+          credentialStore = "keychain";
+          # self-hosted GitLab isn't auto-detected by git-credential-manager
+          "https://gitlab.synerise.com".provider = "gitlab";
+        };
+      };
+    };
+
+    # Ghostty terminal (shared config in ./ghostty.nix); the app is a brew cask (modules/darwin/packages.nix)
+    ghostty = {
+      package = null;
+      settings.font-size = 22;
     };
   };
 
   # docker engine in a lima VM, run as a launchd agent; docker cli comes from packages.nix
   services.colima.enable = true;
-
-  # Ghostty terminal (shared config in ./ghostty.nix); the app is a brew cask (modules/darwin/packages.nix)
-  programs.ghostty = {
-    package = null;
-    settings.font-size = 22;
-  };
 }
