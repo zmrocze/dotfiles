@@ -31,5 +31,16 @@
   };
 
   # docker engine in a lima VM, run as a launchd agent; docker cli comes from packages.nix
-  services.colima.enable = true;
+  services.colima = {
+    enable = true;
+    # written to colima.yaml, see `colima template`
+    profiles.default.settings = {
+      cpu = 6;
+      memory = 8; # GiB
+      disk = 100; # GiB, grows on use
+      vmType = "vz"; # Apple Virtualization.framework
+      mountType = "virtiofs"; # fastest host mounts, needs vz
+      rosetta = true; # run amd64 images, needs vz and Rosetta on the host
+    };
+  };
 }
