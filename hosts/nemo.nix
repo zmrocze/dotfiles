@@ -301,6 +301,44 @@ let
                 ];
           }
           {
+            # control here is the physical fn key (after the simple modifications).
+            # Linux-style copy / cut / paste, on top of the mac ones (physical option + c/x/v):
+            #   ctrl + c / x / v     -> command + c / x / v, except in terminals
+            #   ctrl + shift + c / v -> command + c / v, in terminals (plain ctrl + c stays interrupt)
+            description = "nemo: ctrl+c/x/v copy/cut/paste (terminals: ctrl+shift+c/v)";
+            manipulators =
+              let
+                toCmd = mandatory: conditionType: key: {
+                  type = "basic";
+                  from = {
+                    key_code = key;
+                    modifiers.mandatory = mandatory;
+                  };
+                  to = [
+                    {
+                      key_code = key;
+                      modifiers = [ "left_command" ];
+                    }
+                  ];
+                  conditions = [
+                    {
+                      type = conditionType;
+                      bundle_identifiers = terminalBundleIds;
+                    }
+                  ];
+                };
+              in
+              map (toCmd [ "control" ] "frontmost_application_unless") [
+                "c"
+                "x"
+                "v"
+              ]
+              ++ map (toCmd [ "control" "shift" ] "frontmost_application_if") [
+                "c"
+                "v"
+              ];
+          }
+          {
             # fn here is the physical control key (after the simple modifications).
             # macOS turns fn+arrows into home/end, which scroll instead of moving the cursor
             # (and command+left/right is taken by window tiling), so instead:
