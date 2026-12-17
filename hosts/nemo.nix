@@ -103,21 +103,6 @@ let
       "82" = off 124 8781824; # ctrl + shift + right
     };
 
-  # Menu-item shortcuts for all apps (System Settings > Keyboard > Keyboard Shortcuts > App Shortcuts).
-  # Matched by menu item title: full screen (View/Window menu) and macOS window tiling
-  # (Window > Move & Resize > Left/Right). Encoding: "@" = command, arrows are U+F700..U+F703.
-  # These take precedence over an app's own command+arrow (e.g. line start/end in text fields).
-  windowMenuShortcuts =
-    let
-      cmdArrow = hex: "@" + builtins.fromJSON ''"\u${hex}"'';
-    in
-    {
-      "Enter Full Screen" = cmdArrow "F700"; # command + up
-      "Exit Full Screen" = cmdArrow "F701"; # command + down
-      "Left" = cmdArrow "F702"; # command + left: tile to left half
-      "Right" = cmdArrow "F703"; # command + right: tile to right half
-    };
-
   karabinerConfig = {
     profiles = [
       {
@@ -164,6 +149,44 @@ let
               (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "w")
               (ctrlToCmd bundleIds.browsers "l")
             ];
+          }
+          {
+            # command here is the physical option key (after the simple modifications).
+            # Sends macOS's built-in window shortcuts (Window > Move & Resize, View > Full Screen);
+            # custom menu shortcuts (NSUserKeyEquivalents) are ignored for those menu items.
+            #   command + left/right -> fn + ctrl + left/right: tile to left/right half
+            #   command + up         -> ctrl + command + f: toggle full screen
+            # command + down is left alone: macOS only has a full screen toggle, no "exit only".
+            # With shift held these don't apply (command+shift+arrows select text).
+            description = "nemo: command+left/right tile window, command+up full screen";
+            manipulators =
+              let
+                cmdKey = from: to: modifiers: {
+                  type = "basic";
+                  from = {
+                    key_code = from;
+                    modifiers.mandatory = [ "command" ];
+                  };
+                  to = [
+                    {
+                      key_code = to;
+                      inherit modifiers;
+                    }
+                  ];
+                };
+                fnCtrl = [
+                  "fn"
+                  "left_control"
+                ];
+              in
+              [
+                (cmdKey "left_arrow" "left_arrow" fnCtrl)
+                (cmdKey "right_arrow" "right_arrow" fnCtrl)
+                (cmdKey "up_arrow" "f" [
+                  "left_control"
+                  "left_command"
+                ])
+              ];
           }
           {
             # Here option is the physical command key and command the physical option key
@@ -312,15 +335,13 @@ in
   system = {
     defaults = {
       CustomUserPreferences = {
-        # Global shortcuts: command + 1..9 switches to Desktop (Space) 1..9.
+        # Global shortcuts: ctrl + option + command + 1..9 switches to Desktop (Space) 1..9
+        # (sent by Karabiner for physical option + 1..9).
         # A desktop's shortcut only works once that desktop exists (add them in Mission Control).
         # Also disables "Move left/right a space" (ids 79..82, ctrl (+shift) + left/right arrow),
         # so ctrl+arrows reach the terminal for word movement (see home-manager/zsh/zshrc).
         "com.apple.symbolichotkeys".AppleSymbolicHotKeys =
           switchToDesktopHotKeys // disabledSpaceArrowHotKeys;
-        # command + up/down: enter/exit full screen, command + left/right: tile to left/right half.
-        # Apps read these at launch, so restart running apps to pick up changes.
-        NSGlobalDomain.NSUserKeyEquivalents = windowMenuShortcuts;
       };
       # keep desktops in a fixed order, so number N is always the same desktop
       dock.mru-spaces = false;
