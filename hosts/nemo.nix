@@ -153,11 +153,15 @@ let
           }
           {
             # control here is the physical fn key (after the simple modifications)
-            description = "nemo: ctrl+t/w new/close tab (browser, terminal), ctrl+l address bar (browser)";
+            # ctrl + = / - / 0: zoom in / out / reset (page zoom in browsers, font size in terminals)
+            description = "nemo: ctrl+t/w new/close tab, ctrl+=/-/0 zoom (browser, terminal), ctrl+l address bar (browser)";
             manipulators = [
               (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "t")
               (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "w")
               (ctrlToCmd bundleIds.browsers "l")
+              (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "equal_sign")
+              (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "hyphen")
+              (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "0")
             ];
           }
           {
