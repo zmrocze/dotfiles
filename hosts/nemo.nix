@@ -44,8 +44,13 @@ let
   #   ` ~ key <-> § key (grave_accent_and_tilde <-> non_us_backslash)
   # Physical left option (= command after remap): pressed and released alone within 250ms
   # sends cmd+space (Spotlight) on release. With another key, or held longer, it's a plain command.
+  # Physical command key (= option after remap), exceptions:
+  #   + 1..9 -> command + N (go to tab N); + tab -> command + tab (app switcher, stays open while held)
+  # Physical option key (= command after remap), exception:
+  #   + 1..9 -> ctrl + option + command + N (switch to desktop N, see below)
   # macOS "Switch to Desktop N" shortcuts (symbolic hotkey ids 118..126 = Desktop 1..9),
-  # bound to command + N. Command here is the physical option key, after the Karabiner remap.
+  # bound to ctrl + option + command + N, which Karabiner sends for physical option + N.
+  # (Not command + N, which physical command + N sends to apps for tab N.)
   # parameters = [ ascii-code virtual-keycode modifier-mask ]
   digitKeyCodes = [
     18
@@ -58,7 +63,7 @@ let
     28
     25
   ]; # keys 1..9
-  commandMask = 1048576;
+  ctrlOptionCommandMask = 262144 + 524288 + 1048576;
   switchToDesktopHotKeys = builtins.listToAttrs (
     builtins.genList (i: {
       name = toString (118 + i);
@@ -69,7 +74,7 @@ let
           parameters = [
             (49 + i)
             (builtins.elemAt digitKeyCodes i)
-            commandMask
+            ctrlOptionCommandMask
           ];
         };
       };
@@ -159,6 +164,117 @@ let
               (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "w")
               (ctrlToCmd bundleIds.browsers "l")
             ];
+          }
+          {
+            # Here option is the physical command key and command the physical option key
+            # (after the simple modifications).
+            #   option + tab  -> command + tab: the held option key itself turns into command once
+            #                   tab is pressed, so the app switcher stays open and cycles
+            #                   (remapping only the tab press would release command on tab-up), see
+            #                   https://karabiner-elements.pqrs.org/docs/json/complex-modifications-manipulator-definition/to-if-other-key-pressed/
+            #   option + N    -> command + N (go to tab N)
+            #   command + N   -> ctrl + option + command + N (switch to desktop N, see switchToDesktopHotKeys)
+            # With shift held the digit rules don't apply (e.g. command+shift+3/4/5 screenshots).
+            description = "nemo: command+tab apps, command+N tab N, option+N desktop N (physical keys)";
+            manipulators =
+              let
+                optionBecomesCommandOnTab = option: command: {
+                  type = "basic";
+                  from = {
+                    key_code = option;
+                    modifiers.optional = [ "any" ];
+                  };
+                  to = [ { key_code = option; } ];
+                  to_if_other_key_pressed = [
+                    {
+                      other_keys = [
+                        {
+                          key_code = "tab";
+                          modifiers.optional = [ "any" ];
+                        }
+                      ];
+                      to = [ { key_code = command; } ];
+                    }
+                  ];
+                };
+                digit = fromModifier: toModifiers: n: {
+                  type = "basic";
+                  from = {
+                    key_code = toString n;
+                    modifiers.mandatory = [ fromModifier ];
+                  };
+                  to = [
+                    {
+                      key_code = toString n;
+                      modifiers = toModifiers;
+                    }
+                  ];
+                };
+                digits = f: builtins.genList (i: f (i + 1)) 9;
+              in
+              [
+                (optionBecomesCommandOnTab "left_option" "left_command")
+                (optionBecomesCommandOnTab "right_option" "right_command")
+              ]
+              ++ digits (digit "option" [ "left_command" ])
+              ++ digits (
+                digit "command" [
+                  "left_control"
+                  "left_option"
+                  "left_command"
+                ]
+              );
+          }
+          {
+            # fn here is the physical control key (after the simple modifications).
+            # macOS turns fn+arrows into home/end, which scroll instead of moving the cursor
+            # (and command+left/right is taken by window tiling), so instead:
+            #   fn + left/right         -> ctrl+a / ctrl+e (line start/end in Cocoa text fields and zsh)
+            #   fn + shift + left/right -> terminals: ctrl+x ctrl+a / ctrl+x ctrl+e
+            #                              (zsh select-beginning/end-of-line, see home-manager/zsh/zshrc)
+            #                           -> other apps: command+shift+left/right (Cocoa select to line start/end)
+            description = "nemo: fn(+shift)+left/right -> line start/end (+select)";
+            manipulators =
+              let
+                fnArrow = arrow: mandatory: to: conditions: {
+                  type = "basic";
+                  from = {
+                    key_code = arrow;
+                    modifiers.mandatory = mandatory;
+                  };
+                  inherit to conditions;
+                };
+                ctrl = key: {
+                  key_code = key;
+                  modifiers = [ "left_control" ];
+                };
+                cmdShift = key: {
+                  key_code = key;
+                  modifiers = [
+                    "left_command"
+                    "left_shift"
+                  ];
+                };
+                inTerminal = [
+                  {
+                    type = "frontmost_application_if";
+                    bundle_identifiers = bundleIds.terminals;
+                  }
+                ];
+                select = [
+                  "fn"
+                  "shift"
+                ];
+              in
+              [
+                # terminal rules first: the first matching manipulator wins
+                (fnArrow "left_arrow" select [ (ctrl "x") (ctrl "a") ] inTerminal)
+                (fnArrow "right_arrow" select [ (ctrl "x") (ctrl "e") ] inTerminal)
+                (fnArrow "left_arrow" select [ (cmdShift "left_arrow") ] [ ])
+                (fnArrow "right_arrow" select [ (cmdShift "right_arrow") ] [ ])
+                (fnArrow "left_arrow" [ "fn" ] [ (ctrl "a") ] [ ])
+                (fnArrow "right_arrow" [ "fn" ] [ (ctrl "e") ] [ ])
+              ];
           }
         ];
       }

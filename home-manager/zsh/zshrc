@@ -129,6 +129,12 @@ _bindkeys deselect-backward-word     '^[[1;5D' '^[[5D' '^[Od'        # ctrl+left
 _bindkeys deselect-forward-word      '^[[1;5C' '^[[5C' '^[Oc'        # ctrl+right
 _bindkeys select-backward-word       '^[[1;6D'                       # ctrl+shift+left
 _bindkeys select-forward-word        '^[[1;6C'                       # ctrl+shift+right
+# emacs-style line start/end; on the mac (Karabiner, hosts/nemo.nix) fn+left/right send ctrl+a/e
+# and fn+shift+left/right send ctrl+x ctrl+a / ctrl+x ctrl+e
+_bindkeys deselect-beginning-of-line '^A'                            # ctrl+a
+_bindkeys deselect-end-of-line       '^E'                            # ctrl+e
+_bindkeys select-beginning-of-line   '^X^A'                          # ctrl+x ctrl+a
+_bindkeys select-end-of-line         '^X^E'                          # ctrl+x ctrl+e
 unfunction _bindkeys
 
 bindkey '^H' backward-kill-word                                 # delete previous word with ctrl+backspace
