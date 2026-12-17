@@ -26,7 +26,7 @@
     package = null;
     settings = {
       font-family = "MesloLGS NF"; # powerlevel10k's font, installed in modules/darwin/packages.nix
-      font-size = 18;
+      font-size = 22;
     };
   };
 }
