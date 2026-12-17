@@ -266,6 +266,41 @@ let
               );
           }
           {
+            # control here is the physical fn key (after the simple modifications).
+            # macOS text fields jump to line start/end on ctrl + left/right; the word jump is
+            # option + left/right. Terminals are left alone: zsh binds ctrl + arrows to word jumps
+            # (home-manager/zsh/zshrc). shift is kept, so ctrl+shift+arrows selects by word.
+            description = "nemo: ctrl(+shift)+left/right -> one word left/right (+select), except terminals";
+            manipulators =
+              map
+                (arrow: {
+                  type = "basic";
+                  from = {
+                    key_code = arrow;
+                    modifiers = {
+                      mandatory = [ "control" ];
+                      optional = [ "shift" ];
+                    };
+                  };
+                  to = [
+                    {
+                      key_code = arrow;
+                      modifiers = [ "left_option" ];
+                    }
+                  ];
+                  conditions = [
+                    {
+                      type = "frontmost_application_unless";
+                      bundle_identifiers = terminalBundleIds;
+                    }
+                  ];
+                })
+                [
+                  "left_arrow"
+                  "right_arrow"
+                ];
+          }
+          {
             # fn here is the physical control key (after the simple modifications).
             # macOS turns fn+arrows into home/end, which scroll instead of moving the cursor
             # (and command+left/right is taken by window tiling), so instead:
