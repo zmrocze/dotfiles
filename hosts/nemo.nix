@@ -1,20 +1,47 @@
 # MacBook, Apple Silicon (M2 Pro)
 { config, mypkgs, ... }:
 let
-  # Karabiner manipulator: physical key `from` behaves as `to`.
-  map = from: to: {
+  # Karabiner simple modification: physical key `from` behaves as `to`.
+  # Simple modifications run before complex ones, so complex rules below see the remapped keys
+  # (e.g. physical fn already is control there).
+  remap = from: to: {
+    from.key_code = from;
+    to = [ { key_code = to; } ];
+  };
+
+  # Karabiner complex manipulator: control + `key` -> command + `key`, only in the given apps.
+  bundleIds = {
+    browsers = [ "^org\\.mozilla\\.firefox$" ];
+    terminals = [ "^com\\.apple\\.Terminal$" ];
+  };
+  ctrlToCmd = apps: key: {
     type = "basic";
     from = {
-      key_code = from;
-      modifiers.optional = [ "any" ];
+      key_code = key;
+      modifiers = {
+        mandatory = [ "control" ];
+        optional = [ "shift" ];
+      };
     };
-    to = [ { key_code = to; } ];
+    to = [
+      {
+        key_code = key;
+        modifiers = [ "left_command" ];
+      }
+    ];
+    conditions = [
+      {
+        type = "frontmost_application_if";
+        bundle_identifiers = apps;
+      }
+    ];
   };
 
   # Remaps (physical key -> behaves as):
   #   fn <-> left control
   #   left option <-> left command
-  #   right control <-> right option
+  #   right option <-> right command
+  #   ` ~ key <-> § key (grave_accent_and_tilde <-> non_us_backslash)
   # Physical left option (= command after remap): pressed and released alone within 250ms
   # sends cmd+space (Spotlight) on release. With another key, or held longer, it's a plain command.
   # macOS "Switch to Desktop N" shortcuts (symbolic hotkey ids 118..126 = Desktop 1..9),
@@ -71,33 +98,66 @@ let
       "82" = off 124 8781824; # ctrl + shift + right
     };
 
+  # Menu-item shortcuts for all apps (System Settings > Keyboard > Keyboard Shortcuts > App Shortcuts).
+  # Matched by menu item title: full screen (View/Window menu) and macOS window tiling
+  # (Window > Move & Resize > Left/Right). Encoding: "@" = command, arrows are U+F700..U+F703.
+  # These take precedence over an app's own command+arrow (e.g. line start/end in text fields).
+  windowMenuShortcuts =
+    let
+      cmdArrow = hex: "@" + builtins.fromJSON ''"\u${hex}"'';
+    in
+    {
+      "Enter Full Screen" = cmdArrow "F700"; # command + up
+      "Exit Full Screen" = cmdArrow "F701"; # command + down
+      "Left" = cmdArrow "F702"; # command + left: tile to left half
+      "Right" = cmdArrow "F703"; # command + right: tile to right half
+    };
+
   karabinerConfig = {
     profiles = [
       {
         name = "Default";
         selected = true;
         virtual_hid_keyboard.keyboard_type_v2 = "ansi";
+        simple_modifications = [
+          (remap "fn" "left_control")
+          (remap "left_control" "fn")
+          (remap "left_option" "left_command")
+          (remap "left_command" "left_option")
+          (remap "right_option" "right_command")
+          (remap "right_command" "right_option")
+          (remap "grave_accent_and_tilde" "non_us_backslash")
+          (remap "non_us_backslash" "grave_accent_and_tilde")
+        ];
         complex_modifications.rules = [
           {
-            description = "nemo: modifier swaps; tap left command alone -> Spotlight";
+            # left_command here is the physical left option (after the simple modifications)
+            description = "nemo: tap left command alone -> Spotlight";
             manipulators = [
-              (map "fn" "left_control")
-              (map "left_control" "fn")
-              (
-                (map "left_option" "left_command")
-                // {
-                  to_if_alone = [
-                    {
-                      key_code = "spacebar";
-                      modifiers = [ "left_command" ];
-                    }
-                  ];
-                  parameters."basic.to_if_alone_timeout_milliseconds" = 250;
-                }
-              )
-              (map "left_command" "left_option")
-              (map "right_control" "right_option")
-              (map "right_option" "right_control")
+              {
+                type = "basic";
+                from = {
+                  key_code = "left_command";
+                  modifiers.optional = [ "any" ];
+                };
+                to = [ { key_code = "left_command"; } ];
+                to_if_alone = [
+                  {
+                    key_code = "spacebar";
+                    modifiers = [ "left_command" ];
+                  }
+                ];
+                parameters."basic.to_if_alone_timeout_milliseconds" = 250;
+              }
+            ];
+          }
+          {
+            # control here is the physical fn key (after the simple modifications)
+            description = "nemo: ctrl+t/w new/close tab (browser, terminal), ctrl+l address bar (browser)";
+            manipulators = [
+              (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "t")
+              (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "w")
+              (ctrlToCmd bundleIds.browsers "l")
             ];
           }
         ];
@@ -134,14 +194,21 @@ in
     };
 
   system = {
-    # Global shortcuts: command + 1..9 switches to Desktop (Space) 1..9.
-    # A desktop's shortcut only works once that desktop exists (add them in Mission Control).
-    # Also disables "Move left/right a space" (ids 79..82, ctrl (+shift) + left/right arrow),
-    # so ctrl+arrows reach the terminal for word movement (see home-manager/zsh/zshrc).
-    defaults.CustomUserPreferences."com.apple.symbolichotkeys".AppleSymbolicHotKeys =
-      switchToDesktopHotKeys // disabledSpaceArrowHotKeys;
-    # keep desktops in a fixed order, so number N is always the same desktop
-    defaults.dock.mru-spaces = false;
+    defaults = {
+      CustomUserPreferences = {
+        # Global shortcuts: command + 1..9 switches to Desktop (Space) 1..9.
+        # A desktop's shortcut only works once that desktop exists (add them in Mission Control).
+        # Also disables "Move left/right a space" (ids 79..82, ctrl (+shift) + left/right arrow),
+        # so ctrl+arrows reach the terminal for word movement (see home-manager/zsh/zshrc).
+        "com.apple.symbolichotkeys".AppleSymbolicHotKeys =
+          switchToDesktopHotKeys // disabledSpaceArrowHotKeys;
+        # command + up/down: enter/exit full screen, command + left/right: tile to left/right half.
+        # Apps read these at launch, so restart running apps to pick up changes.
+        NSGlobalDomain.NSUserKeyEquivalents = windowMenuShortcuts;
+      };
+      # keep desktops in a fixed order, so number N is always the same desktop
+      dock.mru-spaces = false;
+    };
     # reload symbolic hotkeys without logging out
     activationScripts.postActivation.text = ''
       sudo -u ${config.username} /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
