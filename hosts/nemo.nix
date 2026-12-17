@@ -19,36 +19,45 @@ let
     to = [ { key_code = to; } ];
   };
 
-  # Karabiner complex manipulator: control + `key` -> command + `key`, only in the given apps.
-  bundleIds = {
-    browsers = [ "^org\\.mozilla\\.firefox$" ];
-    terminals = [
-      "^com\\.apple\\.Terminal$"
-      "^com\\.mitchellh\\.ghostty$"
-    ];
-  };
-  ctrlToCmd = apps: key: {
+  # App shortcuts (new/close tab, address bar, zoom), shared with linux: ../lib/app-shortcuts.nix
+  appShortcuts = import ../lib/app-shortcuts.nix;
+  macApps = lib.filter (app: app ? mac) (lib.attrValues appShortcuts.apps);
+  bundleIdRegex = app: "^${lib.escapeRegex app.mac.bundleId}$";
+  appsWithAction =
+    action: map bundleIdRegex (lib.filter (app: lib.elem action app.mac.actions) macApps);
+  terminalBundleIds = map bundleIdRegex (lib.filter (app: app.terminal or false) macApps);
+  # xremap key names -> Karabiner key names
+  karabinerKey =
+    key:
+    {
+      equal = "equal_sign";
+      minus = "hyphen";
+    }
+    .${key} or key;
+  # Karabiner complex manipulator: `modifier` + key -> command + key, only in apps that support the action.
+  appShortcut = modifier: key: action: {
     type = "basic";
     from = {
-      key_code = key;
+      key_code = karabinerKey key;
       modifiers = {
-        mandatory = [ "control" ];
+        mandatory = [ modifier ];
         optional = [ "shift" ];
       };
     };
     to = [
       {
-        key_code = key;
+        key_code = karabinerKey key;
         modifiers = [ "left_command" ];
       }
     ];
     conditions = [
       {
         type = "frontmost_application_if";
-        bundle_identifiers = apps;
+        bundle_identifiers = appsWithAction action;
       }
     ];
   };
+  appShortcutManipulators = modifier: lib.mapAttrsToList (appShortcut modifier) appShortcuts.keys;
 
   # Remaps (physical key -> behaves as):
   #   fn <-> left control
@@ -152,17 +161,12 @@ let
             ];
           }
           {
-            # control here is the physical fn key (after the simple modifications)
-            # ctrl + = / - / 0: zoom in / out / reset (page zoom in browsers, font size in terminals)
-            description = "nemo: ctrl+t/w new/close tab, ctrl+=/-/0 zoom (browser, terminal), ctrl+l address bar (browser)";
-            manipulators = [
-              (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "t")
-              (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "w")
-              (ctrlToCmd bundleIds.browsers "l")
-              (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "equal_sign")
-              (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "hyphen")
-              (ctrlToCmd (bundleIds.browsers ++ bundleIds.terminals) "0")
-            ];
+            # control here is the physical fn key, option the physical command key
+            # (after the simple modifications). Both + t / w / l / = / - / 0 -> command + same key:
+            # new tab, close tab, address bar, zoom in / out / reset (see ../lib/app-shortcuts.nix).
+            # Physical command is the same key as alt on the linux laptop (left of space).
+            description = "nemo: ctrl/option + t/w/l/=/-/0 -> command + same key (tabs, address bar, zoom)";
+            manipulators = appShortcutManipulators "control" ++ appShortcutManipulators "option";
           }
           {
             # command here is the physical option key (after the simple modifications).
@@ -294,7 +298,7 @@ let
                 inTerminal = [
                   {
                     type = "frontmost_application_if";
-                    bundle_identifiers = bundleIds.terminals;
+                    bundle_identifiers = terminalBundleIds;
                   }
                 ];
                 select = [

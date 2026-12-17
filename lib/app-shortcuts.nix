@@ -1,0 +1,90 @@
+# App shortcuts shared by the mac and linux.
+#
+# Pressing alt + <trigger key> runs the action in the focused app:
+#   - linux (xremap, modules/nixos/app-shortcuts.nix): physical alt
+#   - mac (Karabiner, hosts/nemo.nix): physical command (and physical fn, which acts as control)
+# Same physical key on both laptops: the one left of space.
+#
+# Key names follow xremap (linux evdev names, e.g. equal, minus); hosts/nemo.nix translates them
+# for Karabiner. On the mac every action is command + the same trigger key, so mac entries only
+# list which actions the app supports. Linux entries give the app's own shortcut for each action.
+let
+  tabs = [
+    "newTab"
+    "closeTab"
+  ];
+  zoom = [
+    "zoomIn"
+    "zoomOut"
+    "zoomReset"
+  ];
+  zoomKeys = {
+    zoomIn = "C-equal";
+    zoomOut = "C-minus";
+    zoomReset = "C-0";
+  };
+  terminalTabKeys = {
+    newTab = "C-Shift-t";
+    closeTab = "C-Shift-w";
+  };
+in
+{
+  # trigger key -> action
+  keys = {
+    t = "newTab";
+    w = "closeTab";
+    l = "addressBar";
+    equal = "zoomIn";
+    minus = "zoomOut";
+    "0" = "zoomReset";
+  };
+
+  apps = {
+    firefox = {
+      mac = {
+        bundleId = "org.mozilla.firefox";
+        actions = tabs ++ zoom ++ [ "addressBar" ];
+      };
+      linux = {
+        class = "firefox";
+        keys = zoomKeys // {
+          newTab = "C-t";
+          closeTab = "C-w";
+          addressBar = "C-l";
+        };
+      };
+    };
+    ghostty = {
+      terminal = true;
+      mac = {
+        bundleId = "com.mitchellh.ghostty";
+        actions = tabs ++ zoom;
+      };
+      linux = {
+        class = "com.mitchellh.ghostty";
+        keys = zoomKeys // terminalTabKeys;
+      };
+    };
+    gnomeTerminal = {
+      terminal = true;
+      linux = {
+        class = "org.gnome.Terminal";
+        keys = zoomKeys // terminalTabKeys // { zoomIn = "C-Shift-equal"; };
+      };
+    };
+    warp = {
+      terminal = true;
+      linux = {
+        class = "dev.warp.Warp";
+        keys = zoomKeys // terminalTabKeys;
+      };
+    };
+    appleTerminal = {
+      terminal = true;
+      mac = {
+        bundleId = "com.apple.Terminal";
+        actions = tabs ++ zoom;
+      };
+    };
+  };
+}

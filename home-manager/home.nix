@@ -5,6 +5,7 @@
   # You can import other home-manager modules here
   imports = [
     zsh/zsh.nix
+    ./ghostty.nix
     #  inputs.nur.nixosModules.nur
   ];
 
