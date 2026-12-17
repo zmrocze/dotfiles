@@ -76,6 +76,7 @@
       "claude" # Claude desktop (the nix claude-desktop flake is linux-only)
       "visual-studio-code"
       "firefox"
+      "ghostty" # terminal, configured in home-manager/darwin.nix
       "git-credential-manager" # git credential.helper, see home-manager/darwin.nix
       "spotify"
       "keycastr"

@@ -12,7 +12,10 @@ let
   # Karabiner complex manipulator: control + `key` -> command + `key`, only in the given apps.
   bundleIds = {
     browsers = [ "^org\\.mozilla\\.firefox$" ];
-    terminals = [ "^com\\.apple\\.Terminal$" ];
+    terminals = [
+      "^com\\.apple\\.Terminal$"
+      "^com\\.mitchellh\\.ghostty$"
+    ];
   };
   ctrlToCmd = apps: key: {
     type = "basic";

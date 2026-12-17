@@ -19,4 +19,14 @@
 
   # docker engine in a lima VM, run as a launchd agent; docker cli comes from packages.nix
   services.colima.enable = true;
+
+  # Terminal; the app is a brew cask (modules/darwin/packages.nix), this writes ~/.config/ghostty/config
+  programs.ghostty = {
+    enable = true;
+    package = null;
+    settings = {
+      font-family = "MesloLGS NF"; # powerlevel10k's font, installed in modules/darwin/packages.nix
+      font-size = 18;
+    };
+  };
 }
