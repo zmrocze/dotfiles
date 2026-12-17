@@ -43,7 +43,8 @@ let
   #   right option <-> right command
   #   ` ~ key <-> § key (grave_accent_and_tilde <-> non_us_backslash)
   # Physical left option (= command after remap): pressed and released alone within 250ms
-  # opens Mission Control + Spotlight on release. With another key, or held longer, it's a plain command.
+  # opens Mission Control on release. With another key, or held longer, it's a plain command
+  # (physical option + space = command + space = Spotlight).
   # Physical command key (= option after remap), exceptions:
   #   + 1..9 -> command + N (go to tab N); + tab -> command + tab (app switcher, stays open while held)
   # Physical option key (= command after remap), exception:
@@ -122,8 +123,8 @@ let
         complex_modifications.rules = [
           {
             # left_command here is the physical left option (after the simple modifications).
-            # Tapped alone: Mission Control (overview of spaces) and Spotlight on top, like GNOME's overview.
-            description = "nemo: tap left command alone -> Mission Control + Spotlight";
+            # Tapped alone: Mission Control (overview of spaces). Spotlight stays on command + space.
+            description = "nemo: tap left command alone -> Mission Control";
             manipulators = [
               {
                 type = "basic";
@@ -132,13 +133,7 @@ let
                   modifiers.optional = [ "any" ];
                 };
                 to = [ { key_code = "left_command"; } ];
-                to_if_alone = [
-                  { key_code = "mission_control"; }
-                  {
-                    key_code = "spacebar";
-                    modifiers = [ "left_command" ];
-                  }
-                ];
+                to_if_alone = [ { key_code = "mission_control"; } ];
                 parameters."basic.to_if_alone_timeout_milliseconds" = 250;
               }
             ];
@@ -301,6 +296,31 @@ let
                 (fnArrow "right_arrow" [ "fn" ] [ (ctrl "e") ] [ ])
               ];
           }
+          {
+            # command here is the physical option key (after the simple modifications).
+            # Hammerspoon (./nemo-hammerspoon.lua) binds ctrl+option+command+space: it focuses the
+            # main display and then opens Spotlight there with command + space.
+            description = "nemo: command+space -> Spotlight on the main display (via Hammerspoon)";
+            manipulators = [
+              {
+                type = "basic";
+                from = {
+                  key_code = "spacebar";
+                  modifiers.mandatory = [ "command" ];
+                };
+                to = [
+                  {
+                    key_code = "spacebar";
+                    modifiers = [
+                      "left_control"
+                      "left_option"
+                      "left_command"
+                    ];
+                  }
+                ];
+              }
+            ];
+          }
         ];
       }
     ];
@@ -320,10 +340,17 @@ in
   # A hidutil mapping (system.keyboard.userKeyMapping) would conflict with it.
   # After first install: open Karabiner-Elements once and approve the driver extension
   # and Input Monitoring in System Settings.
-  homebrew.casks = [ "karabiner-elements" ];
+  # Hammerspoon: new windows open on the main display, Spotlight opens on the main display
+  # (see ./nemo-hammerspoon.lua). After first install: open Hammerspoon once and grant it
+  # Accessibility in System Settings.
+  homebrew.casks = [
+    "karabiner-elements"
+    "hammerspoon"
+  ];
   home-manager.users.${config.username} =
     { lib, ... }:
     {
+      home.file.".hammerspoon/init.lua".source = ./nemo-hammerspoon.lua;
       # Karabiner wants to write its own config, so install a writable copy (not a nix-store symlink).
       # Each switch overwrites it, so edit the config here; changes made in the Karabiner GUI don't last.
       home.activation.karabinerConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
