@@ -1,6 +1,12 @@
 # macOS-only home-manager configuration.
 # Packages (nix + brew casks) are in modules/darwin/packages.nix.
-{ username, ... }:
+{
+  username,
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [ ./openclaw-darwin.nix ];
 
@@ -51,4 +57,27 @@
       };
     };
   };
+
+  # The module's agent PATH (copied from home-manager's services/colima.nix) has no /usr/bin, but
+  # colima detects Rosetta with a bare `pgrep oahd` and reports "Rosetta2 is not installed" when
+  # pgrep isn't found. Appended last, so the nix tools still come first.
+  launchd.agents.colima-default.config.EnvironmentVariables.PATH = lib.mkForce (
+    lib.concatStringsSep ":" [
+      (lib.makeBinPath (
+        with config.services.colima;
+        [
+          package
+          perlPackage
+          dockerPackage
+          sshPackage
+          coreutilsPackage
+          curlPackage
+          bashPackage
+          kubectlPackage
+          pkgs.darwin.DarwinTools
+        ]
+      ))
+      "/usr/bin" # pgrep
+    ]
+  );
 }
