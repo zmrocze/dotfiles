@@ -423,6 +423,7 @@ in
   imports = [
     ../modules/darwin/general.nix
     ../modules/darwin/packages.nix
+    ../modules/darwin/ca-bundle.nix
   ];
   username = "zwierzy";
   hostname = "nemo";
