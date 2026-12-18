@@ -38,6 +38,10 @@
       isActive = true; # active docker context
       isService = true; # runs as a launchd agent
       settings = {
+        # colima ignores the whole file if `runtime` is missing (Config.Empty() checks only runtime)
+        # and falls back to its built-in defaults; `arch` would otherwise end up empty
+        runtime = "docker";
+        arch = "aarch64";
         cpu = 6;
         memory = 8; # GiB
         disk = 100; # GiB, grows on use
