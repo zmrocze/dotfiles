@@ -1,5 +1,5 @@
 # general = shared by all nix-darwin (macOS) hosts
-{ config, ... }:
+{ config, lib, pkgs, ... }:
 {
   imports = [
     ../common/username.nix
@@ -20,6 +20,9 @@
     };
     # `auto-optimise-store` is known to corrupt the store on darwin, optimise periodically instead.
     optimise.automatic = true;
+    # Apple Silicon: also build and run x86_64-darwin (Intel) packages, through Rosetta 2
+    # (installed by the activation script below)
+    settings.extra-platforms = lib.mkIf pkgs.stdenv.hostPlatform.isAarch64 [ "x86_64-darwin" ];
   };
 
   # Homebrew itself must be installed manually (https://brew.sh), nix-darwin only drives it.
@@ -37,6 +40,16 @@
   time.timeZone = "Europe/Warsaw";
 
   security.pam.services.sudo_local.touchIdAuth = true;
+
+  # Rosetta 2 (x86_64 on Apple Silicon), used by colima (`rosetta = true` in home-manager/darwin.nix)
+  # for fast linux/amd64 containers. nix-darwin has no option for it, so install it on activation
+  # if missing; a no-op once installed.
+  system.activationScripts.postActivation.text = ''
+    if [ "$(/usr/bin/uname -m)" = arm64 ] && [ ! -e /Library/Apple/usr/libexec/oah/libRosettaRuntime ]; then
+      echo "installing Rosetta 2..." >&2
+      /usr/sbin/softwareupdate --install-rosetta --agree-to-license
+    fi
+  '';
 
   # TODO: system.defaults (Dock, Finder, keyboard, trackpad, ...)
 
