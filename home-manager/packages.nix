@@ -68,6 +68,7 @@
           f2fs-tools
           gcc13
           gdb
+          gh # github cli
           git-filter-repo
           bear
           cachix

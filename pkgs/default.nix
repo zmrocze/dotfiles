@@ -55,7 +55,7 @@ rec {
           }
         )
         (
-          final: _:
+          final: prev:
           let
 
             wrapClaro =
@@ -90,6 +90,12 @@ rec {
             inherit claro-notification-schedule;
           }
           // lib.optionalAttrs isLinux {
+            # Chromium dlopen()s libsecret-1.so.0 for safeStorage; without it on the rpath the app
+            # reports "no system keyring" and keeps the sign-in and secrets in plaintext.
+            # TODO: drop once AndrewFarber/claude-desktop-nix adds libsecret to runtimeDependencies.
+            claude-desktop = prev.claude-desktop.overrideAttrs (old: {
+              runtimeDependencies = (old.runtimeDependencies or [ ]) ++ [ final.libsecret ];
+            });
             # claro-notification = wrapClaro "claro" (claro.packages.${system}).claro-notification;
             # claro = wrapClaro "claro" (claro.packages.${system}).claro;
           }
