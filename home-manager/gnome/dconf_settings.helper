@@ -39,6 +39,7 @@ switch-to-application-8=[]
 switch-to-application-9=[]
 
 [org/gnome/shell]
+enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com', 'pomodoro@arun.codito.in', 'xremap@k0kubun.com']
 favorite-apps=['firefox.desktop', 'waveterm.desktop', 'warp-terminal.desktop', 'gnome-terminal.desktop', 'org.gnome.Nautilus.desktop', 'spotify.desktop']
 
 [org/freedesktop/tracker/miner/files]

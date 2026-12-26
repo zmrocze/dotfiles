@@ -23,13 +23,16 @@
             gnutar
             gnupg
             htop
+            hledger # plain-text accounting
+            hledger-ui
+            hledger-web
             inxi
             just
             less
             lsof
             lshw
             netcat-openbsd
-            ncurses
+            (lib.lowPrio ncurses) # its terminfo also ships ghostty, which conflicts with programs.ghostty
             openssl
             pandoc
             procs

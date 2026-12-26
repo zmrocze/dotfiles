@@ -51,12 +51,7 @@ with lib.hm.gvariant;
     };
 
     "org/gnome/shell" = {
-      enabled-extensions = [
-        "user-theme@gnome-shell-extensions.gcampax.github.com"
-        "pomodoro@arun.codito.in"
-        # tells xremap the focused app, for the alt app shortcuts (modules/nixos/app-shortcuts.nix)
-        "xremap@k0kubun.com"
-      ];
+      enabled-extensions = [ "user-theme@gnome-shell-extensions.gcampax.github.com" "pomodoro@arun.codito.in" "xremap@k0kubun.com" ];
       favorite-apps = [ "firefox.desktop" "waveterm.desktop" "warp-terminal.desktop" "gnome-terminal.desktop" "org.gnome.Nautilus.desktop" "spotify.desktop" ];
     };
 
