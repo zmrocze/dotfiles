@@ -54,8 +54,9 @@
 
     nix-openclaw.url = "github:openclaw/nix-openclaw";
 
+    # Anthropic's official Linux .deb, auto-bumped daily upstream
     claude-desktop-nix-flake = {
-      url = "github:poeck/claude-desktop-nix-flake";
+      url = "github:AndrewFarber/claude-desktop-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     # zsh-autocomplete = {

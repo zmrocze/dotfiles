@@ -67,16 +67,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1790632875,
-        "narHash": "sha256-ovY0ssXI4mfcLMa/bS5azndpke3qa0QOOxJgmj7sAXw=",
-        "owner": "poeck",
-        "repo": "claude-desktop-nix-flake",
-        "rev": "55ba585546fe222bf18f391a98c1ee60f79684d2",
+        "lastModified": 1798205442,
+        "narHash": "sha256-B9MGCk1W0Ln8VGwiJkFZBQZrln50BaWn0MgLczHg5H0=",
+        "owner": "AndrewFarber",
+        "repo": "claude-desktop-nix",
+        "rev": "d4d7f9c366f4d4644ad422d5c1adfba82f5351b5",
         "type": "github"
       },
       "original": {
-        "owner": "poeck",
-        "repo": "claude-desktop-nix-flake",
+        "owner": "AndrewFarber",
+        "repo": "claude-desktop-nix",
         "type": "github"
       }
     },

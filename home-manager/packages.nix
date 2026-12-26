@@ -136,8 +136,6 @@
         let
           vm = [
             qemu
-            OVMF # claude-desktop cowork
-            virtiofsd # claude-desktop cowork
             gnome-boxes
             wineWow64Packages.stableFull
             (lutris.override {

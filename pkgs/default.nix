@@ -25,7 +25,7 @@ rec {
         my-lib.overlays.default
         nix-openclaw.overlays.default
       ]
-      # claude-desktop-nix-flake supports linux only; on darwin the app comes from the `claude` brew cask
+      # claude-desktop-nix-flake supports linux only (it also wires claude-desktop to a nix-store Claude Code and the Cowork VM deps); on darwin the app comes from the `claude` brew cask
       ++ lib.optional isLinux claude-desktop-nix-flake.overlays.default
       ++ [
         # (final: _: local-lib'.overlay' final )
@@ -55,36 +55,8 @@ rec {
           }
         )
         (
-          final: prev:
+          final: _:
           let
-
-            # claude-desktop downloads a generic-linux `claude` (Claude Code) binary into
-            # ~/.config/Claude/claude-code/<ver>/claude, which needs /lib64/ld-linux-x86-64.so.2
-            # and so doesn't run on NixOS without nix-ld. The app has an unwired
-            # CLAUDE_CODE_LOCAL_BINARY override: patch app.asar to honour it and point it at
-            # nixpkgs' claude-code. This also stops the app downloading its own binary.
-            claude-desktop = prev.claude-desktop.overrideAttrs (old: {
-              postInstall = (old.postInstall or "") + ''
-                asarRoot="$(mktemp -d)"
-                asar extract "$out/lib/claude-desktop/resources/app.asar" "$asarRoot"
-                ccdChunk="$(grep -l -F 'process.env.CLAUDE_CODE_LOCAL_BINARY}' "$asarRoot"/.vite/build/*.js || true)"
-                if [[ ! -f "$ccdChunk" ]]; then
-                  echo "Could not find CLAUDE_CODE_LOCAL_BINARY hook in Claude Desktop" >&2
-                  exit 1
-                fi
-                perl -0pi -e '
-                  s{process\.env\.CLAUDE_CODE_LOCAL_BINARY\}}{process.env.CLAUDE_CODE_LOCAL_BINARY&&(this.localBinaryInitPromise=this.initLocalBinary(process.env.CLAUDE_CODE_LOCAL_BINARY))\}} or die "failed to patch CLAUDE_CODE_LOCAL_BINARY\n";
-                ' "$ccdChunk"
-                rm "$out/lib/claude-desktop/resources/app.asar"
-                asar pack --unpack "*.node" "$asarRoot" "$out/lib/claude-desktop/resources/app.asar"
-              '';
-              preFixup = old.preFixup + ''
-                gappsWrapperArgs+=(
-                  --set-default CLAUDE_CODE_LOCAL_BINARY ${final.claude-code}/bin/claude
-                  # --prefix PATH : ${"$"}{final.lib.makeBinPath [ final.nodejs final.uv final.git ]}
-                )
-              '';
-            });
 
             wrapClaro =
               name: package:
@@ -118,7 +90,6 @@ rec {
             inherit claro-notification-schedule;
           }
           // lib.optionalAttrs isLinux {
-            inherit claude-desktop;
             # claro-notification = wrapClaro "claro" (claro.packages.${system}).claro-notification;
             # claro = wrapClaro "claro" (claro.packages.${system}).claro;
           }
