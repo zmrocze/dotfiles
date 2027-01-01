@@ -34,6 +34,7 @@ in
     t = "newTab";
     w = "closeTab";
     l = "addressBar";
+    p = "quickOpen";
     equal = "zoomIn";
     minus = "zoomOut";
     "0" = "zoomReset";
@@ -77,6 +78,19 @@ in
       linux = {
         class = "dev.warp.Warp";
         keys = zoomKeys // terminalTabKeys;
+      };
+    };
+    # Without this, ctrl + p / w on the mac are VS Code's cursor up / Switch Window. With shift:
+    # command palette / close window. Also applies in the integrated terminal (ctrl + w there
+    # closes the editor tab instead of deleting a word).
+    # Linux needs no entry: ctrl + p / w are VS Code's own shortcuts there.
+    vscode = {
+      mac = {
+        bundleId = "com.microsoft.VSCode";
+        actions = [
+          "closeTab"
+          "quickOpen"
+        ];
       };
     };
     appleTerminal = {

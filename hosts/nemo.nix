@@ -154,6 +154,20 @@ let
         name = "Default";
         selected = true;
         virtual_hid_keyboard.keyboard_type_v2 = "ansi";
+        devices = [
+          {
+            # Logitech USB receiver (046d:c534): reverse the mouse wheel only. The macOS "natural
+            # scrolling" setting would flip the trackpad too.
+            identifiers = {
+              is_pointing_device = true;
+              vendor_id = 1133;
+              product_id = 50484;
+            };
+            # Karabiner leaves pointing devices alone unless told otherwise
+            ignore = false;
+            mouse_flip_vertical_wheel = true;
+          }
+        ];
         simple_modifications = [
           (remap "fn" "left_control")
           (remap "left_control" "fn")
@@ -184,10 +198,10 @@ let
           }
           {
             # control here is the physical fn key, option the physical command key
-            # (after the simple modifications). Both + t / w / l / = / - / 0 -> command + same key:
-            # new tab, close tab, address bar, zoom in / out / reset (see ../lib/app-shortcuts.nix).
+            # (after the simple modifications). Both + t / w / l / p / = / - / 0 -> command + same key:
+            # new tab, close tab, address bar, quick open, zoom in / out / reset (see ../lib/app-shortcuts.nix).
             # Physical command is the same key as alt on the linux laptop (left of space).
-            description = "nemo: ctrl/option + t/w/l/=/-/0 -> command + same key (tabs, address bar, zoom)";
+            description = "nemo: ctrl/option + t/w/l/p/=/-/0 -> command + same key (tabs, address bar, quick open, zoom)";
             manipulators = appShortcutManipulators "control" ++ appShortcutManipulators "option";
           }
           {
@@ -421,7 +435,10 @@ let
             # macOS turns fn+arrows into home/end, which scroll instead of moving the cursor
             # (and command+left/right is taken by window tiling), so instead:
             #   fn + left/right         -> ctrl+a / ctrl+e (line start/end in Cocoa text fields and zsh)
-            #   fn + shift + left/right -> terminals: ctrl+x ctrl+a / ctrl+x ctrl+e
+            #                              Ghostty: home / end instead. zsh binds both, but in micro
+            #                              ctrl+a / ctrl+e are select all / command bar
+            #   fn + shift + left/right -> Ghostty: shift+home / shift+end (select in zsh and micro)
+            #                           -> other terminals: ctrl+x ctrl+a / ctrl+x ctrl+e
             #                              (zsh select-beginning/end-of-line, see home-manager/zsh/zshrc)
             #                           -> other apps: command+shift+left/right (Cocoa select to line start/end)
             description = "nemo: fn(+shift)+left/right -> line start/end (+select)";
@@ -452,13 +469,29 @@ let
                     bundle_identifiers = terminalBundleIds;
                   }
                 ];
+                # Not for Apple Terminal: there home / end scroll the window.
+                inGhostty = [
+                  {
+                    type = "frontmost_application_if";
+                    bundle_identifiers = [ (bundleIdRegex appShortcuts.apps.ghostty) ];
+                  }
+                ];
+                plain = key: { key_code = key; };
+                shift = key: {
+                  key_code = key;
+                  modifiers = [ "left_shift" ];
+                };
                 select = [
                   "fn"
                   "shift"
                 ];
               in
               [
-                # terminal rules first: the first matching manipulator wins
+                # Ghostty, then terminal rules first: the first matching manipulator wins
+                (fnArrow "left_arrow" select [ (shift "home") ] inGhostty)
+                (fnArrow "right_arrow" select [ (shift "end") ] inGhostty)
+                (fnArrow "left_arrow" [ "fn" ] [ (plain "home") ] inGhostty)
+                (fnArrow "right_arrow" [ "fn" ] [ (plain "end") ] inGhostty)
                 (fnArrow "left_arrow" select [ (ctrl "x") (ctrl "a") ] inTerminal)
                 (fnArrow "right_arrow" select [ (ctrl "x") (ctrl "e") ] inTerminal)
                 (fnArrow "left_arrow" select [ (cmdShift "left_arrow") ] [ ])
@@ -496,12 +529,47 @@ let
       }
     ];
   };
+
+  # micro: same line editing keys as macOS text fields (as remapped by Karabiner above).
+  # Linux needs none of this, there micro already moves by word on ctrl + arrows.
+  # Already matching by default: option + arrows (word), option + backspace, end, shift + end.
+  # Physical keys: ctrl = fn, home/end = control + left/right, option = command, command = option.
+  microLineKeys = {
+    # micro's mac defaults go to the line start / end here
+    CtrlLeft = "WordLeft";
+    CtrlRight = "WordRight";
+    CtrlShiftLeft = "SelectWordLeft";
+    CtrlShiftRight = "SelectWordRight";
+    # the real line start, not the first non-blank character
+    Home = "StartOfLine";
+    ShiftHome = "SelectToStartOfLine";
+    # option + forward delete
+    AltDelete = "DeleteWordRight";
+    # command + backspace: Ghostty sends ctrl + u for it (micro's default there: record a macro)
+    "Ctrl-u" = "lua:initlua.deleteToLineStart";
+    # command + shift + left / right: the raw sequences Ghostty sends, micro has no name for them
+    "${esc}[1;10D" = "SelectToStartOfLine";
+    "${esc}[1;10C" = "SelectToEndOfLine";
+  };
+  # micro has no built-in action for this. Like in macOS text fields, deletes just the selection
+  # if there is one, and joins with the previous line at the line start.
+  microInitLua = ''
+    function deleteToLineStart(bp)
+      if not bp.Cursor:HasSelection() then
+        bp:SelectToStartOfLine()
+      end
+      bp:Backspace()
+      return true
+    end
+  '';
+  esc = builtins.fromJSON ''"\u001b"'';
 in
 {
   imports = [
     ../modules/darwin/general.nix
     ../modules/darwin/packages.nix
     ../modules/darwin/ca-bundle.nix
+    ./nemo-screen.nix
   ];
   username = "zwierzy";
   hostname = "nemo";
@@ -523,6 +591,20 @@ in
     { lib, ... }:
     {
       home.file.".hammerspoon/init.lua".source = ./nemo-hammerspoon.lua;
+      xdg.configFile."micro/bindings.json" = {
+        # top level = the text, command = the command / search bar at the bottom
+        text = builtins.toJSON (
+          microLineKeys
+          // {
+            # start / stop recording a macro, moved from ctrl + u (see microLineKeys); ctrl + j plays it.
+            # Not on option + letter: with the Polish layout that types a character.
+            CtrlRightSq = "ToggleMacro"; # ctrl + ]
+            command = microLineKeys;
+          }
+        );
+        force = true; # replaces the empty {} micro creates on first start
+      };
+      xdg.configFile."micro/init.lua".text = microInitLua;
       # Karabiner wants to write its own config, so install a writable copy (not a nix-store symlink).
       # Each switch overwrites it, so edit the config here; changes made in the Karabiner GUI don't last.
       home.activation.karabinerConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -539,7 +621,7 @@ in
     defaults = {
       # Mouse tracking speed (the trackpad has its own setting). macOS default is 0.6875,
       # the System Settings slider goes from 0 to 3.
-      ".GlobalPreferences"."com.apple.mouse.scaling" = 1.3;
+      ".GlobalPreferences"."com.apple.mouse.scaling" = 1.9;
       CustomUserPreferences = {
         # Global shortcuts: ctrl + option + command + 1..9 switches to Desktop (Space) 1..9
         # (sent by Karabiner for physical option + 1..9).
