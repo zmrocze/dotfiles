@@ -52,6 +52,7 @@
           difftastic
           docker-client # engine: services.colima in home-manager/darwin.nix
           git-filter-repo
+          glab # gitlab cli
           graphviz
           micro
           nix-melt

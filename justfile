@@ -34,8 +34,13 @@ apply-home:
 build-darwin:
     darwin-rebuild build --flake .#nemo
 
+# also upgrades Homebrew casks, which can download hundreds of MB
 apply-darwin:
     bash apply-darwin.sh
+
+# same, but leaves already installed casks at their current version
+apply-darwin-nocasks:
+    bash apply-darwin.sh nemo-nocasks
 
 # first-time setup on the mac, before darwin-rebuild exists.
 # Needs nix (https://nixos.org/download) and Homebrew (https://brew.sh) installed first.

@@ -202,6 +202,22 @@
               })
             ];
           };
+          # Same system, but the switch doesn't upgrade what Homebrew already installed (casks can be
+          # hundreds of MB each). Newly declared casks are still installed.
+          # Used by `just apply-darwin-nocasks`.
+          "nemo-nocasks" = flake.darwinConfigurations.nemo.extendModules {
+            modules = [
+              (
+                { lib, ... }:
+                {
+                  homebrew.onActivation = {
+                    upgrade = lib.mkForce false;
+                    autoUpdate = lib.mkForce false;
+                  };
+                }
+              )
+            ];
+          };
         };
 
         # Standalone home-manager configuration entrypoint
