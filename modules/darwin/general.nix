@@ -1,5 +1,10 @@
 # general = shared by all nix-darwin (macOS) hosts
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [
     ../common/username.nix
@@ -7,8 +12,7 @@
   ];
 
   # nix-darwin doesn't create the main user (macOS does), only describes it.
-  # primaryUser is the user that user-level options (homebrew, system.defaults) apply to.
-  system.primaryUser = config.username;
+  # system.primaryUser (below) is the user that user-level options (homebrew, system.defaults) apply to.
   users.users.${config.username}.home = "/Users/${config.username}";
 
   nix = {
@@ -44,18 +48,22 @@
 
   security.pam.services.sudo_local.touchIdAuth = true;
 
-  # Rosetta 2 (x86_64 on Apple Silicon), used by colima (`rosetta = true` in home-manager/darwin.nix)
-  # for fast linux/amd64 containers. nix-darwin has no option for it, so install it on activation
-  # if missing; a no-op once installed.
-  system.activationScripts.postActivation.text = ''
-    if [ "$(/usr/bin/uname -m)" = arm64 ] && [ ! -e /Library/Apple/usr/libexec/oah/libRosettaRuntime ]; then
-      echo "installing Rosetta 2..." >&2
-      /usr/sbin/softwareupdate --install-rosetta --agree-to-license
-    fi
-  '';
+  system = {
+    primaryUser = config.username;
 
-  # TODO: system.defaults (Dock, Finder, keyboard, trackpad, ...)
+    # Rosetta 2 (x86_64 on Apple Silicon), used by colima (`rosetta = true` in home-manager/darwin.nix)
+    # for fast linux/amd64 containers. nix-darwin has no option for it, so install it on activation
+    # if missing; a no-op once installed.
+    activationScripts.postActivation.text = ''
+      if [ "$(/usr/bin/uname -m)" = arm64 ] && [ ! -e /Library/Apple/usr/libexec/oah/libRosettaRuntime ]; then
+        echo "installing Rosetta 2..." >&2
+        /usr/sbin/softwareupdate --install-rosetta --agree-to-license
+      fi
+    '';
 
-  # https://nix-darwin.github.io/nix-darwin/manual/index.html#opt-system.stateVersion
-  system.stateVersion = 6;
+    # TODO: system.defaults (Dock, Finder, keyboard, trackpad, ...)
+
+    # https://nix-darwin.github.io/nix-darwin/manual/index.html#opt-system.stateVersion
+    stateVersion = 6;
+  };
 }

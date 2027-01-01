@@ -80,10 +80,11 @@ in
         keys = zoomKeys // terminalTabKeys;
       };
     };
-    # Without this, ctrl + p / w on the mac are VS Code's cursor up / Switch Window. With shift:
+    # Mac: without this, ctrl + p / w are VS Code's cursor up / Switch Window. With shift:
     # command palette / close window. Also applies in the integrated terminal (ctrl + w there
     # closes the editor tab instead of deleting a word).
-    # Linux needs no entry: ctrl + p / w are VS Code's own shortcuts there.
+    # Linux: ctrl + p / w already are VS Code's own shortcuts; this adds alt + p / w to match physical
+    # command + p / w on the mac.
     vscode = {
       mac = {
         bundleId = "com.microsoft.VSCode";
@@ -91,6 +92,13 @@ in
           "closeTab"
           "quickOpen"
         ];
+      };
+      linux = {
+        class = "Code";
+        keys = {
+          closeTab = "C-w";
+          quickOpen = "C-p";
+        };
       };
     };
     appleTerminal = {
