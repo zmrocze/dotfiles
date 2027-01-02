@@ -1,7 +1,7 @@
 # App shortcuts shared by the mac and linux.
 #
 # Pressing alt + <trigger key> runs the action in the focused app:
-#   - linux (xremap, modules/nixos/app-shortcuts.nix): physical alt
+#   - linux (xremap, modules/nixos/app-shortcuts.nix): physical left alt
 #   - mac (Karabiner, hosts/nemo.nix): physical command (and physical fn, which acts as control)
 # Same physical key on both laptops: the one left of space.
 #

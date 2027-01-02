@@ -11,12 +11,13 @@ let
   appShortcuts = import ../../lib/app-shortcuts.nix;
   linuxApps = lib.filterAttrs (_: app: app ? linux) appShortcuts.apps;
 
-  # alt + trigger key -> the app's own shortcut, for the actions the app has
+  # left alt + trigger key -> the app's own shortcut, for the actions the app has.
+  # Left only: a plain "Alt-" also matches right alt (AltGr), which types polish letters (AltGr + l = ł).
   remapFor =
     app:
     lib.concatMapAttrs (
       key: action:
-      lib.optionalAttrs (app.linux.keys ? ${action}) { "Alt-${key}" = app.linux.keys.${action}; }
+      lib.optionalAttrs (app.linux.keys ? ${action}) { "Alt_L-${key}" = app.linux.keys.${action}; }
     ) appShortcuts.keys;
 
   xremapConfig = {
